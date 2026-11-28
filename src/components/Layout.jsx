@@ -8,7 +8,10 @@ export default function Layout() {
     <>
       <header className="site-header">
         <div className="container nav">
-          <Link to="/" className="brand">GoFind</Link>
+          <Link to="/" className="brand">
+            <img src="/logo.png" alt="" />
+            <span>GoFind</span>
+          </Link>
           <nav>
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/services">Services</NavLink>
@@ -51,7 +54,8 @@ export default function Layout() {
           </div>
           <div>
             <strong>Contact</strong>
-            <p className="muted">hello@your-agency-email.com</p>
+            <p><a href="mailto:jeyaustin09@gmail.com">jeyaustin09@gmail.com</a></p>
+            <p><a href="tel:+2347073644531">0707 364 4531</a></p>
             <p><Link to="/contact">Send an enquiry</Link></p>
           </div>
         </div>

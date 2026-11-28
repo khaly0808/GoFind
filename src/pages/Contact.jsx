@@ -34,9 +34,20 @@ export default function Contact() {
     <section className="section">
       <div className="container narrow">
         <h1>Contact us</h1>
-        <p className="lead">
-          Send us an enquiry and we will get back to you.
-        </p>
+        <p className="lead">Send us an enquiry and we will get back to you.</p>
+
+        <div className="contact-info">
+          <div>
+            <strong>Email</strong>
+            <br />
+            <a href="mailto:jeyaustin09@gmail.com">jeyaustin09@gmail.com</a>
+          </div>
+          <div>
+            <strong>Phone</strong>
+            <br />
+            <a href="tel:+2347073644531">0707 364 4531</a>
+          </div>
+        </div>
 
         {status === "sent" ? (
           <div className="notice ok">
@@ -47,24 +58,11 @@ export default function Contact() {
           <form onSubmit={submit} className="form">
             <label>
               Your name
-              <input
-                name="name"
-                value={form.name}
-                onChange={update}
-                required
-                maxLength={100}
-              />
+              <input name="name" value={form.name} onChange={update} required maxLength={100} />
             </label>
             <label>
               Email
-              <input
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={update}
-                required
-                maxLength={200}
-              />
+              <input name="email" type="email" value={form.email} onChange={update} required maxLength={200} />
             </label>
             <label>
               Topic
@@ -78,22 +76,14 @@ export default function Contact() {
             </label>
             <label>
               Message
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={update}
-                required
-                minLength={5}
-                maxLength={2000}
-                rows={6}
-              />
+              <textarea name="message" value={form.message} onChange={update} required minLength={5} maxLength={2000} rows={6} />
             </label>
             <button className="btn" disabled={status === "sending"}>
               {status === "sending" ? "Sending..." : "Send enquiry"}
             </button>
             {status === "error" && (
               <div className="notice bad">
-                Something went wrong. Please try again in a moment.
+                The enquiry was not sent. Check your connection and try again.
               </div>
             )}
           </form>
