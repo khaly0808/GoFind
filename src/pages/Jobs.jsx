@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 const TYPES = [
@@ -56,12 +57,15 @@ export default function Jobs() {
           <div className="list">
             {jobs.map((j) => (
               <div className="card" key={j.id}>
-                <h3>{j.title}</h3>
+                <h3>
+                  <Link to={`/jobs/${j.id}`}>{j.title}</Link>
+                </h3>
                 <p className="muted">
                   {j.company_name} · {LABEL[j.job_type]}
                   {j.location ? ` · ${j.location}` : ""}
                   {j.is_remote ? " · Remote" : ""}
                 </p>
+                <Link to={`/jobs/${j.id}`}>View details and apply →</Link>
               </div>
             ))}
           </div>

@@ -1,9 +1,14 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import Contact from "./pages/Contact";
 import Jobs from "./pages/Jobs";
+import JobDetail from "./pages/JobDetail";
+import PostJob from "./pages/PostJob";
+import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
 
 export default function App() {
@@ -13,9 +18,22 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/services" element={<Services />} />
         <Route path="/jobs" element={<Jobs />} />
+        <Route path="/jobs/:id" element={<JobDetail />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/signup" element={<Auth mode="signup" />} />
+        <Route
+          path="/post-job"
+          element={<RequireAuth role="employer"><PostJob /></RequireAuth>}
+        />
+        <Route
+          path="/dashboard"
+          element={<RequireAuth><Dashboard /></RequireAuth>}
+        />
+        <Route
+          path="/admin"
+          element={<RequireAuth><Admin /></RequireAuth>}
+        />
         <Route path="*" element={<p className="container section">Page not found.</p>} />
       </Route>
     </Routes>

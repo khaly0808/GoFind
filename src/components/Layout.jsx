@@ -16,7 +16,9 @@ export default function Layout() {
             <NavLink to="/contact">Contact</NavLink>
             {session ? (
               <>
-                <span className="muted">{profile?.full_name || "Account"}</span>
+                {profile?.role === "employer" && <NavLink to="/post-job">Post a job</NavLink>}
+                {profile?.is_admin && <NavLink to="/admin">Admin</NavLink>}
+                <NavLink to="/dashboard">{profile?.full_name || "Dashboard"}</NavLink>
                 <button className="link-btn" onClick={signOut}>Sign out</button>
               </>
             ) : (
