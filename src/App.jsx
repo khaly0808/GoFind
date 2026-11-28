@@ -10,6 +10,8 @@ import PostJob from "./pages/PostJob";
 import Dashboard from "./pages/Dashboard";
 import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
+import About from "./pages/About";
+import Freelancers from "./pages/Freelancers";
 
 export default function App() {
   return (
@@ -19,21 +21,14 @@ export default function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:id" element={<JobDetail />} />
+        <Route path="/freelancers" element={<Freelancers />} />
+        <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/signup" element={<Auth mode="signup" />} />
-        <Route
-          path="/post-job"
-          element={<RequireAuth role="employer"><PostJob /></RequireAuth>}
-        />
-        <Route
-          path="/dashboard"
-          element={<RequireAuth><Dashboard /></RequireAuth>}
-        />
-        <Route
-          path="/admin"
-          element={<RequireAuth><Admin /></RequireAuth>}
-        />
+        <Route path="/post-job" element={<RequireAuth role="employer"><PostJob /></RequireAuth>} />
+        <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
         <Route path="*" element={<p className="container section">Page not found.</p>} />
       </Route>
     </Routes>

@@ -13,6 +13,8 @@ export default function Layout() {
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/services">Services</NavLink>
             <NavLink to="/jobs">Jobs</NavLink>
+            <NavLink to="/freelancers">Freelancers</NavLink>
+            <NavLink to="/about">About</NavLink>
             <NavLink to="/contact">Contact</NavLink>
             {session ? (
               <>
@@ -36,7 +38,26 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <div className="container">© {new Date().getFullYear()} GoFind. All rights reserved.</div>
+        <div className="container footer-grid">
+          <div>
+            <strong>GoFind</strong>
+            <p className="muted">Connecting talent with opportunity.</p>
+          </div>
+          <div>
+            <strong>Explore</strong>
+            <p><Link to="/jobs">Jobs</Link></p>
+            <p><Link to="/freelancers">Freelancers</Link></p>
+            <p><Link to="/services">Services</Link></p>
+          </div>
+          <div>
+            <strong>Contact</strong>
+            <p className="muted">hello@your-agency-email.com</p>
+            <p><Link to="/contact">Send an enquiry</Link></p>
+          </div>
+        </div>
+        <div className="container copy">
+          © {new Date().getFullYear()} GoFind. All rights reserved.
+        </div>
       </footer>
     </>
   );
