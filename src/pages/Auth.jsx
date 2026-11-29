@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "../lib/supabase";
+
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 export default function Auth({ mode }) {
   const isSignup = mode === "signup";
@@ -16,19 +19,33 @@ export default function Auth({ mode }) {
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const captchaRef = useRef(null);
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    captchaRef.current?.reset();
+  };
+
   const submit = async (e) => {
     e.preventDefault();
-    setBusy(true);
     setMsg("");
+
+    if (SITE_KEY && !captchaToken) {
+      setMsg("Please wait for the security check to finish, then try again.");
+      return;
+    }
+
+    setBusy(true);
 
     if (isSignup) {
       const { data, error } = await supabase.auth.signUp({
         email: form.email.trim(),
         password: form.password,
         options: {
+          captchaToken: captchaToken || undefined,
           data: {
             full_name: form.full_name.trim(),
             role: form.role,
@@ -36,16 +53,27 @@ export default function Auth({ mode }) {
           },
         },
       });
-      if (error) setMsg(error.message);
-      else if (!data.session) setMsg("Check your email to confirm your account, then log in.");
-      else navigate("/jobs");
+      if (error) {
+        setMsg(error.message);
+        resetCaptcha();
+      } else if (!data.session) {
+        setMsg("Check your email to confirm your account, then log in.");
+        resetCaptcha();
+      } else {
+        navigate("/jobs");
+      }
     } else {
       const { error } = await supabase.auth.signInWithPassword({
         email: form.email.trim(),
         password: form.password,
+        options: { captchaToken: captchaToken || undefined },
       });
-      if (error) setMsg(error.message);
-      else navigate("/jobs");
+      if (error) {
+        setMsg(error.message);
+        resetCaptcha();
+      } else {
+        navigate("/jobs");
+      }
     }
     setBusy(false);
   };
@@ -78,6 +106,17 @@ export default function Auth({ mode }) {
             Password
             <input name="password" type="password" value={form.password} onChange={update} required minLength={6} />
           </label>
+
+          {SITE_KEY && (
+            <Turnstile
+              ref={captchaRef}
+              siteKey={SITE_KEY}
+              onSuccess={(token) => setCaptchaToken(token)}
+              onExpire={() => setCaptchaToken(null)}
+              onError={() => setCaptchaToken(null)}
+            />
+          )}
+
           <button className="btn" disabled={busy}>
             {busy ? "Please wait..." : isSignup ? "Sign up" : "Log in"}
           </button>
