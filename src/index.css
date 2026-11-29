@@ -168,7 +168,7 @@ code {
 
 .contact-info {
   display: flex;
-  gap: 32px;
+  gap: 16px 32px;
   flex-wrap: wrap;
   margin: 8px 0 28px;
   padding: 16px;
