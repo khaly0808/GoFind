@@ -8,8 +8,16 @@ export default function Layout() {
     <>
       <header className="site-header">
         <div className="container nav">
-          <Link to="/" className="brand">
-            <img src="/logo.png" alt="" />
+          <Link
+            to="/"
+            className="brand"
+            style={{ display: "flex", alignItems: "center", gap: 10 }}
+          >
+            <img
+              src="/logo.png"
+              alt=""
+              style={{ height: 34, width: "auto", display: "block" }}
+            />
             <span>GoFind</span>
           </Link>
           <nav>
