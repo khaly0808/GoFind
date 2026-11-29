@@ -190,6 +190,30 @@ code {
 .footer-grid p { margin: 4px 0; }
 .copy { font-size: 0.9rem; padding-top: 14px; border-top: 1px solid rgba(234, 240, 255, 0.2); }
 
-@media (max-width: 760px) {
-  .nav, .nav nav { justify-content: center; }
+.menu-btn {
+  display: none;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .nav { justify-content: space-between; }
+  .menu-btn { display: inline-block; }
+  .nav nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 0 12px;
+  }
+  .nav nav.open { display: flex; }
+  .nav nav a, .nav nav .link-btn { padding: 9px 0; width: 100%; text-align: left; }
+  .nav nav a.nav-cta, .nav nav a.nav-cta.active { width: auto; margin-top: 6px; }
 }

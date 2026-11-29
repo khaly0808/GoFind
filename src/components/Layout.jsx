@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -20,7 +22,16 @@ export default function Layout() {
             />
             <span>GoFind</span>
           </Link>
-          <nav>
+
+          <button
+            className="menu-btn"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+
+          <nav className={open ? "open" : ""} onClick={() => setOpen(false)}>
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/services">Services</NavLink>
             <NavLink to="/jobs">Jobs</NavLink>
