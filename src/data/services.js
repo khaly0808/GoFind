@@ -1,18 +1,18 @@
 export const services = [
   {
     title: "Freelance Services",
-    text: "Freelancers: showcase your skills, build a profile, and get matched with clients who need them.",
+    text: "Build a profile, showcase your skills and get found by clients who need them.",
   },
   {
     title: "Job Opportunities",
-    text: "Browse part-time and full-time roles from employers looking for talent.",
+    text: "Browse part-time and full-time roles from employers who are hiring.",
   },
   {
     title: "Contract Jobs",
-    text: "Employers can hire for a defined project, and professionals can apply for contract work.",
+    text: "Hire for a defined project, or apply for contract work that fits your skills.",
   },
   {
     title: "Internships",
-    text: "Find internships that turn learning into experience and a stronger career start.",
+    text: "Turn learning into experience with internships that give you a stronger career start.",
   },
 ];
