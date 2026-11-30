@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import Avatar from "../components/Avatar";
 
 export default function Freelancers() {
   const [people, setPeople] = useState([]);
@@ -11,7 +12,7 @@ export default function Freelancers() {
   useEffect(() => {
     supabase
       .from("profiles")
-      .select("id,full_name,headline,skills,country")
+      .select("id,full_name,headline,skills,country,avatar_path")
       .eq("role", "freelancer")
       .not("headline", "is", null)
       .order("created_at", { ascending: false })
@@ -49,9 +50,12 @@ export default function Freelancers() {
           <div className="grid">
             {shown.map((p) => (
               <div className="card" key={p.id}>
-                <h3>
-                  <Link to={`/freelancers/${p.id}`}>{p.full_name || "Freelancer"}</Link>
-                </h3>
+                <div className="card-head">
+                  <Avatar path={p.avatar_path} name={p.full_name} size={52} />
+                  <h3>
+                    <Link to={`/freelancers/${p.id}`}>{p.full_name || "Freelancer"}</Link>
+                  </h3>
+                </div>
                 <p>{p.headline}</p>
                 {p.country && <p className="muted">{p.country}</p>}
                 {p.skills?.length > 0 && (

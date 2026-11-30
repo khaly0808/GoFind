@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
 const AuthContext = createContext(null);
@@ -25,23 +25,27 @@ export function AuthProvider({ children }) {
 
   const userId = session?.user?.id;
 
-  useEffect(() => {
+  const loadProfile = useCallback(async () => {
     if (!userId) return;
-    supabase
+    const { data } = await supabase
       .from("profiles")
       .select("*")
       .eq("id", userId)
-      .single()
-      .then(({ data }) => {
-        setProfile(data);
-        setLoading(false);
-      });
+      .single();
+    setProfile(data);
+    setLoading(false);
   }, [userId]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   const signOut = () => supabase.auth.signOut();
 
   return (
-    <AuthContext.Provider value={{ session, profile, loading, signOut }}>
+    <AuthContext.Provider
+      value={{ session, profile, loading, signOut, refreshProfile: loadProfile }}
+    >
       {children}
     </AuthContext.Provider>
   );

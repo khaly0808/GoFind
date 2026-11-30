@@ -4,6 +4,8 @@ import { supabase } from "../lib/supabase";
 import PortfolioEditor from "../components/PortfolioEditor";
 import ExperienceEditor from "../components/ExperienceEditor";
 import { useAuth } from "../lib/AuthContext";
+import Avatar from "../components/Avatar";
+import AvatarUploader from "../components/AvatarUploader";
 
 export default function Dashboard() {
   const { session, profile } = useAuth();
@@ -14,6 +16,7 @@ export default function Dashboard() {
     <section className="section">
       <div className="container">
         <h1>Welcome, {profile.full_name || "there"}</h1>
+        <AvatarUploader />
         {params.get("posted") && (
           <div className="notice ok">
             Submitted. Your opportunity will appear on the site once the agency approves it.
@@ -45,7 +48,7 @@ function EmployerView({ userId }) {
       if (j?.length) {
         const { data: a } = await supabase
           .from("applications")
-          .select("id,job_id,message,contact,created_at,profiles(full_name,headline,skills,country)")
+          .select("id,job_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
           .in("job_id", j.map((x) => x.id))
           .order("created_at", { ascending: false });
         setApps(a || []);
@@ -70,7 +73,10 @@ function EmployerView({ userId }) {
               </p>
               {mine.map((a) => (
                 <div key={a.id} className="applicant">
-                  <strong>{a.profiles?.full_name || "Applicant"}</strong>
+                  <span className="inline-person">
+  <Avatar path={a.profiles?.avatar_path} name={a.profiles?.full_name} size={36} />
+  <strong>{a.profiles?.full_name || "Applicant"}</strong>
+</span>
                   {a.profiles?.headline ? ` · ${a.profiles.headline}` : ""}
                   <div className="muted">Contact: {a.contact}</div>
                   {a.profiles?.skills?.length > 0 && <div className="muted">Skills: {a.profiles.skills.join(", ")}</div>}

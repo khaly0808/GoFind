@@ -435,3 +435,26 @@ img { max-width: 100%; }
   margin: 0 0 12px;
 }
 .zoom-btn:hover .thumb { opacity: 0.92; }
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  background: var(--blue-tint);
+}
+.avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 700;
+}
+.avatar-row { display: flex; align-items: center; gap: 20px; margin: 16px 0 8px; flex-wrap: wrap; }
+.inline-person { display: inline-flex; align-items: center; gap: 10px; }
+.nav-user { display: inline-flex; align-items: center; gap: 8px; }
+.card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.card-head h3 { margin: 0; }
+.profile-top { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
+.profile-top h1 { margin: 0; }

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
+import Avatar from "../components/Avatar";
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -12,7 +13,7 @@ export default function FreelancerProfile() {
     (async () => {
       const { data: p } = await supabase
         .from("profiles")
-        .select("id,full_name,headline,bio,skills,country")
+        .select("id,full_name,headline,bio,skills,country,avatar_path")
         .eq("id", id)
         .eq("role", "freelancer")
         .maybeSingle();
@@ -42,9 +43,16 @@ export default function FreelancerProfile() {
     <section className="section">
       <div className="container narrow">
         <p><Link to="/freelancers">← All freelancers</Link></p>
-        <h1>{p.full_name || "Freelancer"}</h1>
-        {p.headline && <p className="lead">{p.headline}</p>}
-        {p.country && <p className="muted">{p.country}</p>}
+
+        <div className="profile-top">
+          <Avatar path={p.avatar_path} name={p.full_name} size={104} />
+          <div>
+            <h1>{p.full_name || "Freelancer"}</h1>
+            {p.headline && <p className="lead" style={{ margin: "4px 0" }}>{p.headline}</p>}
+            {p.country && <p className="muted" style={{ margin: 0 }}>{p.country}</p>}
+          </div>
+        </div>
+
         {p.skills?.length > 0 && (
           <p>{p.skills.map((s) => <span className="skill" key={s}>{s}</span>)}</p>
         )}

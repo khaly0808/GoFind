@@ -25,6 +25,12 @@ const items = [
     why: "So the employer can get back to you.",
     who: "The employer you applied to, and our team.",
   },
+    {
+    title: "Your profile photo",
+    what: "The photo you choose to upload. It is cropped to a square and shrunk before it is stored.",
+    why: "To make your profile recognisable and professional.",
+    who: "Everyone. Anyone with the link to your photo can see it, so choose one you are happy to share.",
+  },
   {
     title: "Enquiries",
     what: "The name, email, topic and message you send through our Contact form.",

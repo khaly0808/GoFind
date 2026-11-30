@@ -20,6 +20,7 @@ const sections = [
       <ul>
         <li>Give us accurate information and keep your password to yourself.</li>
         <li>You’re responsible for what you post and send from your account.</li>
+        <li>Only upload a photo of yourself, or one you have the right to use.</li>
       </ul>
     ),
   },

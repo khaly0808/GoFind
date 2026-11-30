@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
+import Avatar from "./Avatar";
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
@@ -42,7 +43,10 @@ export default function Layout() {
               <>
                 {profile?.role === "employer" && <NavLink to="/post-job">Post a job</NavLink>}
                 {profile?.is_admin && <NavLink to="/admin">Admin</NavLink>}
-                <NavLink to="/dashboard">{profile?.full_name || "Dashboard"}</NavLink>
+                <NavLink to="/dashboard" className="nav-user">
+  <Avatar path={profile?.avatar_path} name={profile?.full_name} size={28} />
+  {profile?.full_name || "Dashboard"}
+</NavLink>
                 <button className="link-btn" onClick={signOut}>Sign out</button>
               </>
             ) : (
