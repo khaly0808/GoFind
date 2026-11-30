@@ -14,6 +14,7 @@ export default function ExperienceEditor({ userId }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
 
   const load = async () => {
     const { data } = await supabase
@@ -107,7 +108,25 @@ export default function ExperienceEditor({ userId }) {
               {x.company} · {x.start_year} to {x.end_year || "present"}
             </p>
             {x.description && <p>{x.description}</p>}
-            <button className="link-btn" onClick={() => remove(x.id)}>Delete</button>
+            {confirmId === x.id ? (
+  <div className="confirm" role="alert">
+    <span>Delete this entry? This cannot be undone.</span>
+    <div className="confirm-actions">
+      <button
+        className="link-btn danger"
+        onClick={() => {
+          setConfirmId(null);
+          remove(x.id);
+        }}
+      >
+        Yes, delete
+      </button>
+      <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
+    </div>
+  </div>
+) : (
+  <button className="link-btn" onClick={() => setConfirmId(x.id)}>Delete</button>
+)}
           </div>
         ))}
       </div>

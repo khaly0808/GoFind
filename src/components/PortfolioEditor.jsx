@@ -33,6 +33,7 @@ export default function PortfolioEditor({ userId }) {
   const [fileKey, setFileKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
 
   const load = async () => {
     const { data } = await supabase
@@ -195,7 +196,27 @@ export default function PortfolioEditor({ userId }) {
                 <a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project →</a>
               </p>
             )}
-            <button className="link-btn" onClick={() => remove(i)}>Delete</button>
+            {confirmId === i.id ? (
+  <div className="confirm" role="alert">
+    <span>
+      Delete “{i.title}”? This also removes its image or PDF and cannot be undone.
+    </span>
+    <div className="confirm-actions">
+      <button
+        className="link-btn danger"
+        onClick={() => {
+          setConfirmId(null);
+          remove(i);
+        }}
+      >
+        Yes, delete
+      </button>
+      <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
+    </div>
+  </div>
+) : (
+  <button className="link-btn" onClick={() => setConfirmId(i.id)}>Delete</button>
+)}
           </div>
         ))}
       </div>
