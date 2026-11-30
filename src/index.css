@@ -280,4 +280,9 @@ html { scroll-behavior: smooth; }
   .legal-hero { padding: 40px 0 32px; }
   .legal-toc ol { columns: 1; }
 }
+.editor { margin-top: 40px; }
+.editor .form { max-width: 620px; margin-bottom: 24px; }
+.skill { display: inline-block; background: var(--blue-tint); color: var(--ink); border-radius: 999px; padding: 4px 12px; margin: 0 8px 8px 0; font-size: 0.9rem; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 12px; background: var(--blue-tint); }
+.timeline { display: grid; gap: 14px; }
 }

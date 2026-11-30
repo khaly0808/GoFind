@@ -12,6 +12,7 @@ import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
 import About from "./pages/About";
 import Freelancers from "./pages/Freelancers";
+import FreelancerProfile from "./pages/FreelancerProfile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:id" element={<JobDetail />} />
         <Route path="/freelancers" element={<Freelancers />} />
+        <Route path="/freelancers/:id" element={<FreelancerProfile />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy" element={<Privacy />} />

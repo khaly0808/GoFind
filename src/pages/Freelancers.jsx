@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 export default function Freelancers() {
@@ -48,12 +49,15 @@ export default function Freelancers() {
           <div className="grid">
             {shown.map((p) => (
               <div className="card" key={p.id}>
-                <h3>{p.full_name || "Freelancer"}</h3>
+                <h3>
+                  <Link to={`/freelancers/${p.id}`}>{p.full_name || "Freelancer"}</Link>
+                </h3>
                 <p>{p.headline}</p>
                 {p.country && <p className="muted">{p.country}</p>}
                 {p.skills?.length > 0 && (
                   <p className="muted">{p.skills.join(" · ")}</p>
                 )}
+                <Link to={`/freelancers/${p.id}`}>View profile and work →</Link>
               </div>
             ))}
           </div>

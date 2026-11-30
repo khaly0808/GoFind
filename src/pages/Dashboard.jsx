@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import PortfolioEditor from "../components/PortfolioEditor";
+import ExperienceEditor from "../components/ExperienceEditor";
 import { useAuth } from "../lib/AuthContext";
 
 export default function Dashboard() {
@@ -149,6 +151,11 @@ function FreelancerView({ profile, userId }) {
         {saved && <div className="notice ok">Saved.</div>}
         {error && <div className="notice bad">{error}</div>}
       </form>
+<p style={{ marginTop: 24 }}>
+  <Link to={`/freelancers/${userId}`}>See how your public profile looks →</Link>
+</p>
+<ExperienceEditor userId={userId} />
+<PortfolioEditor userId={userId} />
 
       <h2 style={{ marginTop: 40 }}>Your applications</h2>
       {apps.length === 0 && <p className="muted">You have not applied to anything yet. <Link to="/jobs">Browse opportunities</Link>.</p>}
