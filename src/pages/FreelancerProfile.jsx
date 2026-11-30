@@ -79,6 +79,7 @@ export default function FreelancerProfile() {
                   {i.image_path && <img className="thumb" src={imageUrl(i.image_path)} alt="" />}
                   <h3>{i.title}</h3>
                   {i.description && <p>{i.description}</p>}
+                  {i.file_path && <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF →</a></p>}
                   {i.link_url && (
                     <p><a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project →</a></p>
                   )}
