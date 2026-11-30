@@ -340,3 +340,67 @@ html { scroll-behavior: smooth; }
   line-height: 1;
   cursor: pointer;
 }
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 64px 20px 28px;
+  background: rgba(8, 14, 28, 0.96);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: zoom-out;
+  animation: lb-in 0.18s ease-out;
+}
+@keyframes lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.lb-img {
+  max-width: min(100%, 1100px);
+  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.lb-caption {
+  margin: 0;
+  max-width: 640px;
+  text-align: center;
+  color: var(--blue-tint);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.lb-hint {
+  margin: 0;
+  color: rgba(234, 240, 255, 0.6);
+  font-size: 0.8rem;
+}
+.lb-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-close:hover { background: rgba(255, 255, 255, 0.22); }
+@media (prefers-reduced-motion: reduce) {
+  .lb { animation: none; }
+}

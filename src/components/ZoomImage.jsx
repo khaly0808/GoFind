@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export default function ZoomImage({ src, alt = "", className = "thumb" }) {
   const [open, setOpen] = useState(false);
@@ -9,10 +10,11 @@ export default function ZoomImage({ src, alt = "", className = "thumb" }) {
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
     };
   }, [open]);
 
@@ -27,24 +29,35 @@ export default function ZoomImage({ src, alt = "", className = "thumb" }) {
         <img className={className} src={src} alt={alt} />
       </button>
 
-      {open && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setOpen(false)}
-        >
-          <button
-            type="button"
-            className="lightbox-close"
+      {open &&
+        createPortal(
+          <div
+            className="lb"
+            role="dialog"
+            aria-modal="true"
+            aria-label={alt || "Image preview"}
             onClick={() => setOpen(false)}
-            aria-label="Close"
           >
-            ×
-          </button>
-          <img src={src} alt={alt} onClick={(e) => e.stopPropagation()} />
-        </div>
-      )}
+            <button
+              type="button"
+              className="lb-close"
+              onClick={() => setOpen(false)}
+              aria-label="Close"
+              autoFocus
+            >
+              ×
+            </button>
+            <img
+              className="lb-img"
+              src={src}
+              alt={alt}
+              onClick={(e) => e.stopPropagation()}
+            />
+            {alt && <p className="lb-caption">{alt}</p>}
+            <p className="lb-hint">Tap anywhere or press Esc to close</p>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
