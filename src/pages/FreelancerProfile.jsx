@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { imageUrl } from "../components/PortfolioEditor";
+import ZoomImage from "../components/ZoomImage";
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -76,7 +77,7 @@ export default function FreelancerProfile() {
             <div className="grid">
               {portfolio.map((i) => (
                 <div className="card" key={i.id}>
-                  {i.image_path && <img className="thumb" src={imageUrl(i.image_path)} alt="" />}
+                  {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
                   <h3>{i.title}</h3>
                   {i.description && <p>{i.description}</p>}
                   {i.file_path && <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF →</a></p>}
