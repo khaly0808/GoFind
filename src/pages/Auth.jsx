@@ -117,6 +117,12 @@ export default function Auth({ mode }) {
             />
           )}
 
+{isSignup && (
+  <p className="muted">
+    By signing up you agree to our <Link to="/terms">Terms</Link> and{" "}
+    <Link to="/privacy">Privacy Policy</Link>.
+  </p>
+)}
           <button className="btn" disabled={busy}>
             {busy ? "Please wait..." : isSignup ? "Sign up" : "Log in"}
           </button>

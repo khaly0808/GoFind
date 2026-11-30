@@ -216,4 +216,68 @@ code {
   .nav nav.open { display: flex; }
   .nav nav a, .nav nav .link-btn { padding: 9px 0; width: 100%; text-align: left; }
   .nav nav a.nav-cta, .nav nav a.nav-cta.active { width: auto; margin-top: 6px; }
+/* smooth jumps from the contents list */
+html { scroll-behavior: smooth; }
+
+/* legal pages: Privacy and Terms */
+.legal-inner { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+.legal-hero {
+  background: var(--blue-tint);
+  padding: 56px 0 44px;
+  border-bottom: 1px solid var(--line);
+}
+.legal-hero h1 { margin: 12px 0 14px; }
+.legal-hero .lead { margin: 0; max-width: 640px; }
+.legal-meta {
+  display: inline-block;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.legal { padding-top: 40px; padding-bottom: 72px; counter-reset: legal; }
+.legal p { margin: 0 0 16px; line-height: 1.75; }
+.legal ul { margin: 0 0 16px; padding-left: 1.25rem; }
+.legal li { margin: 8px 0; line-height: 1.7; }
+.legal .notice { margin: 0 0 32px; padding: 20px 24px; }
+.legal .notice ul { margin: 10px 0 0; }
+
+.legal-toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 24px 14px;
+  margin-bottom: 8px;
+}
+.legal-toc h2 {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.legal-toc ol { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 36px; }
+.legal-toc li { margin: 0 0 8px; break-inside: avoid; }
+
+.legal-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 90px;
+}
+.legal-section h2 { margin: 0 0 14px; font-size: 1.35rem; counter-increment: legal; }
+.legal-section h2::before { content: counter(legal) ". "; color: var(--blue); }
+.legal .grid { margin-top: 4px; gap: 16px; }
+.legal .card h3 { margin: 0 0 12px; }
+.legal .card p { margin: 0 0 8px; line-height: 1.6; }
+.legal .card p:last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .legal-hero { padding: 40px 0 32px; }
+  .legal-toc ol { columns: 1; }
+}
 }

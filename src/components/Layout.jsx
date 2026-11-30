@@ -78,9 +78,10 @@ export default function Layout() {
             <p><Link to="/contact">Send an enquiry</Link></p>
           </div>
         </div>
-        <div className="container copy">
-          © {new Date().getFullYear()} GoFind. All rights reserved.
-        </div>
+       <div className="container copy">
+  © {new Date().getFullYear()} GoFind. All rights reserved. ·{" "}
+  <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
+</div>
       </footer>
     </>
   );
