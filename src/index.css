@@ -404,3 +404,34 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .lb { animation: none; }
 }
+/* keep every image inside its card */
+img { max-width: 100%; }
+
+.grid > *, .list > * { min-width: 0; }
+.card { overflow: hidden; }
+
+.zoom-btn {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.thumb,
+.zoom-btn img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--blue-tint);
+  border-radius: 8px;
+  margin: 0 0 12px;
+}
+.zoom-btn:hover .thumb { opacity: 0.92; }
