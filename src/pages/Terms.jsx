@@ -28,6 +28,17 @@ const sections = [
     id: "hiring",
     title: "If you’re hiring",
     content: (
+      {
+    id: "clients",
+    title: "If you’re hiring a freelancer for a project",
+    content: (
+      <ul>
+        <li>Describe your project honestly and treat freelancers with respect.</li>
+        <li>Agree the scope and payment directly with the freelancer. GoFind does not process payments or guarantee any work.</li>
+        <li>Never ask a freelancer to pay you, or to share sensitive personal documents.</li>
+      </ul>
+    ),
+  },  
       <ul>
         <li>Post only real opportunities that you’re entitled to offer.</li>
         <li>Never ask applicants to pay in order to apply or be considered. [Agency to confirm this rule.]</li>

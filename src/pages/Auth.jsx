@@ -92,8 +92,9 @@ export default function Auth({ mode }) {
               <label>
                 I am a
                 <select name="role" value={form.role} onChange={update}>
-                  <option value="freelancer">Freelancer / job seeker</option>
-                  <option value="employer">Employer / hiring</option>
+                  <option value="freelancer">Freelancer: offer my skills or find work</option>
+<option value="employer">Employer: post jobs, contracts or internships</option>
+<option value="client">Client: hire a freelancer for a project</option>
                 </select>
               </label>
             </>

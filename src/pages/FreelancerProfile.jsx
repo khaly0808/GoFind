@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
 import Avatar from "../components/Avatar";
+import { CATEGORY_LABEL } from "../data/categories";
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -13,7 +14,7 @@ export default function FreelancerProfile() {
     (async () => {
       const { data: p } = await supabase
         .from("profiles")
-        .select("id,full_name,headline,bio,skills,country,avatar_path")
+        .select("id,full_name,headline,bio,skills,country,avatar_path,category")
         .eq("id", id)
         .eq("role", "freelancer")
         .maybeSingle();
@@ -49,7 +50,7 @@ export default function FreelancerProfile() {
           <div>
             <h1>{p.full_name || "Freelancer"}</h1>
             {p.headline && <p className="lead" style={{ margin: "4px 0" }}>{p.headline}</p>}
-            {p.country && <p className="muted" style={{ margin: 0 }}>{p.country}</p>}
+            {p.category && <p style={{ margin: "8px 0 0" }}><span className="skill">{CATEGORY_LABEL[p.category] || p.category}</span></p>}
           </div>
         </div>
 
