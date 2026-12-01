@@ -4,6 +4,11 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "../lib/supabase";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const ROLE_HINTS = {
+  freelancer: "Create a profile, share your portfolio and apply for opportunities.",
+  employer: "Post opportunities and review the people who apply.",
+  client: "Browse freelancers and find the right person for your project.",
+};
 
 export default function Auth({ mode }) {
   const isSignup = mode === "signup";
@@ -89,14 +94,15 @@ export default function Auth({ mode }) {
                 Full name
                 <input name="full_name" value={form.full_name} onChange={update} required maxLength={100} />
               </label>
-              <label>
-                I am a
-                <select name="role" value={form.role} onChange={update}>
-                  <option value="freelancer">Freelancer: offer my skills or find work</option>
-<option value="employer">Employer: post jobs, contracts or internships</option>
-<option value="client">Client: hire a freelancer for a project</option>
-                </select>
-              </label>
+             <label>
+  Join GoFind as
+  <select name="role" value={form.role} onChange={update}>
+    <option value="freelancer">Freelancer (showcase my skills and find work)</option>
+    <option value="employer">Employer (post jobs, contracts and internships)</option>
+    <option value="client">Client (hire a freelancer for my project)</option>
+  </select>
+</label>
+<p className="muted" style={{ margin: 0 }}>{ROLE_HINTS[form.role]}</p>
             </>
           )}
           <label>
