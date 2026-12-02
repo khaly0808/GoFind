@@ -2,6 +2,7 @@ export const CATEGORIES = [
   { value: "web-app-development", label: "Web and App Development", examples: "Websites, apps, online stores" },
   { value: "design-creative", label: "Design and Creative", examples: "Logos, branding, UI/UX, illustration" },
   { value: "writing-editing", label: "Writing and Editing", examples: "Project proposals, copywriting, reports, editing" },
+  { value: "video-animation", label: "Video and Animation", examples: "Video editing, motion graphics, explainer videos" },
   { value: "content-creation", label: "Content Creation", examples: "Video, social media, photography, podcasts" },
   { value: "project-management", label: "Project Management", examples: "Planning, coordination, delivery" },
   { value: "marketing-seo", label: "Marketing and SEO", examples: "Campaigns, ads, search optimisation" },
