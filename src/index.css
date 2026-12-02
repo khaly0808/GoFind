@@ -486,3 +486,83 @@ a.btn-outline:hover {
   background: #214BE8 !important;
   color: #fff !important;
 }
+/* ---------- hero ---------- */
+.gf-hero {
+  background: linear-gradient(180deg, #EAF0FF 0%, #F6F8FC 100%);
+  padding: 56px 0 64px;
+}
+.gf-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+}
+.gf-pill {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #214BE8;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #DCE6FF;
+}
+.gf-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.1;
+  color: #14213D;
+}
+.gf-hero p {
+  margin: 0 0 24px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #475569;
+}
+.gf-hero .actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.gf-roles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: #475569;
+}
+.gf-roles a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #DCE6FF;
+  color: #214BE8;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.gf-roles a:hover {
+  background: #214BE8;
+  color: #fff;
+  transform: translateY(-2px);
+}
+.gf-hero p.gf-trust {
+  margin: 0;
+  font-size: 14px;
+  color: #64748B;
+}
+.gf-hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 860px) {
+  .gf-hero { padding: 36px 0 44px; }
+  .gf-hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  .gf-hero-visual { max-width: 420px; margin: 0 auto; }
+}

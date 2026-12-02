@@ -1,22 +1,42 @@
 import { Link } from "react-router-dom";
 import { services } from "../data/services";
+import HeroArt from "../components/HeroArt";
+
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="container">
-          <h1>Find the right opportunity. Or the right talent.</h1>
-          <p>
-            GoFind brings freelancers, job seekers and employers together in
-            one place, with easy access to jobs, contracts and internships.
-          </p>
-          <div className="actions">
-            <Link to="/jobs" className="btn">Browse opportunities</Link>
-            <Link to="/signup" className="btn btn-outline">Create a free account</Link>
-          </div>
-        </div>
-      </section>
+     <section className="gf-hero">
+  <div className="container gf-hero-grid">
+    <div className="gf-hero-text">
+      <span className="gf-pill">Jobs · Contracts · Internships</span>
+      <h1>Find the right opportunity. Or the right talent.</h1>
+      <p>
+        GoFind brings freelancers, job seekers, clients and employers together
+        in one place, with easy access to opportunities from around the world.
+      </p>
+
+      <div className="actions">
+        <Link to="/jobs" className="btn btn-arrow">Browse opportunities</Link>
+        <Link to="/signup" className="btn btn-outline">Create a free account</Link>
+      </div>
+
+      <div className="gf-roles">
+        <span>Join as:</span>
+        <Link to="/signup?role=freelancer">Freelancer</Link>
+        <Link to="/signup?role=jobseeker">Job seeker</Link>
+        <Link to="/signup?role=employer">Employer</Link>
+        <Link to="/signup?role=client">Client</Link>
+      </div>
+
+      <p className="gf-trust">Free to join · Open to everyone worldwide</p>
+    </div>
+
+    <div className="gf-hero-visual">
+      <HeroArt />
+    </div>
+  </div>
+</section>
 
       <section className="section">
         <div className="container">
