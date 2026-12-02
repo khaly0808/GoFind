@@ -13,11 +13,12 @@ export default function FreelancerProfile() {
 
   useEffect(() => {
     (async () => {
-      const { data: p } = await supabase
-        .from("profiles")
-        .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for")
-        .in("role", ["freelancer", "jobseeker"])
-        .maybeSingle();
+const { data: p } = await supabase
+  .from("profiles")
+  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for")
+  .eq("id", id)
+  .in("role", ["freelancer", "jobseeker"])
+  .maybeSingle();
       if (!p) {
         setState({ loading: false, p: null });
         return;
