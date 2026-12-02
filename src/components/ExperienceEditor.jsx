@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 
 const MAX_ENTRIES = 10;
 
-export default function ExperienceEditor({ userId }) {
+export default function ExperienceEditor({ userId, isPublic = true }) {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({
     role_title: "",
@@ -70,10 +70,11 @@ export default function ExperienceEditor({ userId }) {
   return (
     <div className="editor">
       <h2>Your professional experience</h2>
-      <p className="muted">
-        This works as your résumé on GoFind. It is public on your profile. You
-        can add up to {MAX_ENTRIES} entries.
-      </p>
+     <p className="muted">
+  This works as your résumé on GoFind.{" "}
+  {isPublic ? "It is public on your profile." : "Only employers you apply to can see it."}{" "}
+  You can add up to {MAX_ENTRIES} entries.
+</p>
 
       <form onSubmit={add} className="form">
         <label>

@@ -8,6 +8,13 @@ import PortfolioEditor from "../components/PortfolioEditor";
 import ExperienceEditor from "../components/ExperienceEditor";
 import { CATEGORIES } from "../data/categories";
 
+const LOOKING_FOR = [
+  { value: "full_time", label: "Full-time" },
+  { value: "part_time", label: "Part-time" },
+  { value: "contract", label: "Contract" },
+  { value: "internship", label: "Internship" },
+];
+
 export default function Dashboard() {
   const { session, profile } = useAuth();
   const [params] = useSearchParams();
@@ -28,7 +35,11 @@ export default function Dashboard() {
         ) : profile.role === "client" ? (
           <ClientView />
         ) : (
-          <FreelancerView profile={profile} userId={session.user.id} />
+          <MemberView
+            profile={profile}
+            userId={session.user.id}
+            isSeeker={profile.role === "jobseeker"}
+          />
         )}
         <ReferralBox code={profile.referral_code} />
       </div>
@@ -66,7 +77,7 @@ function EmployerView({ userId }) {
       if (j?.length) {
         const { data: a } = await supabase
           .from("applications")
-          .select("id,job_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
+          .select("id,job_id,freelancer_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
           .in("job_id", j.map((x) => x.id))
           .order("created_at", { ascending: false });
         setApps(a || []);
@@ -99,6 +110,7 @@ function EmployerView({ userId }) {
                   <div className="muted">Contact: {a.contact}</div>
                   {a.profiles?.skills?.length > 0 && <div className="muted">Skills: {a.profiles.skills.join(", ")}</div>}
                   {a.message && <div>{a.message}</div>}
+                  <div><Link to={`/freelancers/${a.freelancer_id}`}>View full profile →</Link></div>
                 </div>
               ))}
             </div>
@@ -109,10 +121,11 @@ function EmployerView({ userId }) {
   );
 }
 
-function FreelancerView({ profile, userId }) {
+function MemberView({ profile, userId, isSeeker }) {
   const { refreshProfile } = useAuth();
   const [form, setForm] = useState({
     category: profile.category || "",
+    looking_for: profile.looking_for || [],
     headline: profile.headline || "",
     bio: profile.bio || "",
     skills: (profile.skills || []).join(", "),
@@ -136,19 +149,30 @@ function FreelancerView({ profile, userId }) {
     setSaved(false);
   };
 
+  const toggleLooking = (value) => {
+    const has = form.looking_for.includes(value);
+    setForm({
+      ...form,
+      looking_for: has
+        ? form.looking_for.filter((v) => v !== value)
+        : [...form.looking_for, value],
+    });
+    setSaved(false);
+  };
+
   const save = async (e) => {
     e.preventDefault();
     setError("");
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        category: form.category || null,
-        headline: form.headline.trim() || null,
-        bio: form.bio.trim() || null,
-        skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
-        country: form.country.trim() || null,
-      })
-      .eq("id", userId);
+    const shared = {
+      headline: form.headline.trim() || null,
+      bio: form.bio.trim() || null,
+      skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
+      country: form.country.trim() || null,
+    };
+    const payload = isSeeker
+      ? { ...shared, looking_for: form.looking_for }
+      : { ...shared, category: form.category || null };
+    const { error } = await supabase.from("profiles").update(payload).eq("id", userId);
     if (error) setError(error.message);
     else {
       setSaved(true);
@@ -159,24 +183,46 @@ function FreelancerView({ profile, userId }) {
   return (
     <>
       <h2>Your profile</h2>
-      <p className="muted">Your profile is public so clients and employers can find you.</p>
+      <p className="muted">
+        {isSeeker
+          ? "Only employers you apply to can see your profile. It is not listed publicly."
+          : "Your profile is public so clients and employers can find you."}
+      </p>
       <form onSubmit={save} className="form">
-        <label>
-          Your main category
-          <select name="category" value={form.category} onChange={update} required>
-            <option value="">Choose a category</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
+        {isSeeker ? (
+          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend style={{ fontWeight: 600, color: "var(--ink)", marginBottom: 8 }}>
+              I am looking for
+            </legend>
+            {LOOKING_FOR.map((o) => (
+              <label className="check" key={o.value}>
+                <input
+                  type="checkbox"
+                  checked={form.looking_for.includes(o.value)}
+                  onChange={() => toggleLooking(o.value)}
+                />
+                {o.label}
+              </label>
             ))}
-          </select>
-        </label>
+          </fieldset>
+        ) : (
+          <label>
+            Your main category
+            <select name="category" value={form.category} onChange={update} required>
+              <option value="">Choose a category</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Headline
-          <input name="headline" value={form.headline} onChange={update} maxLength={120} placeholder="e.g. Project proposal writer" />
+          <input name="headline" value={form.headline} onChange={update} maxLength={120} placeholder={isSeeker ? "e.g. Marketing graduate seeking an internship" : "e.g. Project proposal writer"} />
         </label>
         <label>
           Skills (comma separated)
-          <input name="skills" value={form.skills} onChange={update} placeholder="Proposal writing, Research, Editing" />
+          <input name="skills" value={form.skills} onChange={update} placeholder="Research, Excel, Communication" />
         </label>
         <label>
           Country
@@ -192,10 +238,12 @@ function FreelancerView({ profile, userId }) {
       </form>
 
       <p style={{ marginTop: 24 }}>
-        <Link to={`/freelancers/${userId}`}>See how your public profile looks →</Link>
+        <Link to={`/freelancers/${userId}`}>
+          {isSeeker ? "Preview your profile (only you and employers you apply to can see it) →" : "See how your public profile looks →"}
+        </Link>
       </p>
-      <ExperienceEditor userId={userId} />
-      <PortfolioEditor userId={userId} />
+      <ExperienceEditor userId={userId} isPublic={!isSeeker} />
+      <PortfolioEditor userId={userId} isPublic={!isSeeker} />
 
       <h2 style={{ marginTop: 40 }}>Your applications</h2>
       {apps.length === 0 && <p className="muted">You have not applied to anything yet. <Link to="/jobs">Browse opportunities</Link>.</p>}

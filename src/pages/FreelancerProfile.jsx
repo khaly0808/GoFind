@@ -5,6 +5,7 @@ import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
 import Avatar from "../components/Avatar";
 import { CATEGORY_LABEL } from "../data/categories";
+const LOOKING_LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -14,9 +15,8 @@ export default function FreelancerProfile() {
     (async () => {
       const { data: p } = await supabase
         .from("profiles")
-        .select("id,full_name,headline,bio,skills,country,avatar_path,category")
-        .eq("id", id)
-        .eq("role", "freelancer")
+        .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for")
+        .in("role", ["freelancer", "jobseeker"])
         .maybeSingle();
       if (!p) {
         setState({ loading: false, p: null });
@@ -51,6 +51,11 @@ export default function FreelancerProfile() {
             <h1>{p.full_name || "Freelancer"}</h1>
             {p.headline && <p className="lead" style={{ margin: "4px 0" }}>{p.headline}</p>}
             {p.category && <p style={{ margin: "8px 0 0" }}><span className="skill">{CATEGORY_LABEL[p.category] || p.category}</span></p>}
+            {p.looking_for?.length > 0 && (
+  <p className="muted" style={{ margin: "8px 0 0" }}>
+    Looking for: {p.looking_for.map((v) => LOOKING_LABEL[v]).join(", ")}
+  </p>
+)}
           </div>
         </div>
 

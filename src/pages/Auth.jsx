@@ -5,7 +5,8 @@ import { supabase } from "../lib/supabase";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const ROLE_HINTS = {
-  freelancer: "Create a profile, share your portfolio and apply for opportunities.",
+  freelancer: "Offer your skills to clients. Your profile and portfolio are public.",
+  jobseeker: "Find jobs, contracts and internships. Only employers you apply to can see your profile.",
   employer: "Post opportunities and review the people who apply.",
   client: "Browse freelancers and find the right person for your project.",
 };
@@ -97,9 +98,10 @@ export default function Auth({ mode }) {
              <label>
   Join GoFind as
   <select name="role" value={form.role} onChange={update}>
-    <option value="freelancer">Freelancer (showcase my skills and find work)</option>
-    <option value="employer">Employer (post jobs, contracts and internships)</option>
-    <option value="client">Client (hire a freelancer for my project)</option>
+   <option value="freelancer">Freelancer (offer my skills to clients)</option>
+<option value="jobseeker">Job seeker (find a job, contract or internship)</option>
+<option value="employer">Employer (post jobs, contracts and internships)</option>
+<option value="client">Client (hire a freelancer for my project)</option>
   </select>
 </label>
 <p className="muted" style={{ margin: 0 }}>{ROLE_HINTS[form.role]}</p>

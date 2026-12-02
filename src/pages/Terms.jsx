@@ -53,6 +53,7 @@ const sections = [
       <ul>
         <li>Keep your profile and applications honest and up to date.</li>
         <li>Remember that your profile is public, and that employers see your application.</li>
+        <li>Job seeker profiles are visible only to the employers you apply to.</li>
       </ul>
     ),
   },

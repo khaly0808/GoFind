@@ -63,8 +63,8 @@ export default function JobDetail() {
         <h2>Apply</h2>
         {!session ? (
           <p><Link to="/login">Log in</Link> or <Link to="/signup">create a free account</Link> to apply.</p>
-        ) : profile?.role !== "freelancer" ? (
-          <p className="muted">Only freelancer accounts can apply.</p>
+       ) : !["freelancer", "jobseeker"].includes(profile?.role) ? (
+          <p className="muted">Only freelancer and job seeker accounts can apply.</p>
         ) : status === "sent" ? (
           <div className="notice ok">Application sent. Good luck!</div>
         ) : status === "already" ? (

@@ -13,6 +13,12 @@ const items = [
     why: "So clients and employers can find you.",
     who: "Everyone. Your freelancer profile is public.",
   },
+    {
+    title: "Your job seeker profile",
+    what: "Your headline, skills, country, bio, experience, any portfolio items, and the kind of work you are looking for.",
+    why: "So employers can assess your applications.",
+    who: "Only the employers you apply to, and our team. It is not listed publicly.",
+  },
   {
     title: "Job posts",
     what: "Your company name and the details of the opportunity.",

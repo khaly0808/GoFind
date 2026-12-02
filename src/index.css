@@ -458,3 +458,31 @@ img { max-width: 100%; }
 .card-head h3 { margin: 0; }
 .profile-top { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
 .profile-top h1 { margin: 0; }
+/* GoFind button override */
+.btn,
+a.btn {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #214BE8 0%, #0034FB 100%) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 6px 16px rgba(33, 75, 232, 0.28) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.btn:hover,
+a.btn:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 24px rgba(33, 75, 232, 0.38) !important;
+  filter: none !important;
+}
+.btn-outline,
+a.btn-outline {
+  background: transparent !important;
+  color: #214BE8 !important;
+  border: 2px solid #214BE8 !important;
+  box-shadow: none !important;
+}
+.btn-outline:hover,
+a.btn-outline:hover {
+  background: #214BE8 !important;
+  color: #fff !important;
+}

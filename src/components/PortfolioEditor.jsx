@@ -27,7 +27,7 @@ async function looksLikePdf(file) {
   return head === "%PDF";
 }
 
-export default function PortfolioEditor({ userId }) {
+export default function PortfolioEditor({ userId, isPublic = true }) {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({ title: "", description: "", link_url: "" });
   const [file, setFile] = useState(null);
@@ -146,11 +146,13 @@ export default function PortfolioEditor({ userId }) {
   return (
     <div className="editor">
       <h2>Your portfolio</h2>
-      <p className="muted">
-        Show your best work. Everything here is public: anyone can see it on
-        your profile, including PDFs, so add only what you are happy to share.
-        You can add up to {MAX_ITEMS} items.
-      </p>
+     <p className="muted">
+  Show your best work.{" "}
+  {isPublic
+    ? "Everything here is public: anyone can see it on your profile, including PDFs, so add only what you are happy to share."
+    : "Only employers you apply to can see this on your profile. Files are not listed publicly, but anyone who has an exact file link can open it, so avoid uploading anything very private."}{" "}
+  You can add up to {MAX_ITEMS} items.
+</p>
 
       <form onSubmit={add} className="form">
         <label>

@@ -134,6 +134,120 @@
       height: 18px;
       width: 18px;
     }
+    /* ---------- GoFind creative buttons ---------- */
+:root {
+  --gf-blue: #214BE8;
+  --gf-blue-bright: #0034FB;
+  --gf-navy: #14213D;
+  --gf-soft: #EAF0FF;
+}
+
+button,
+.btn,
+a.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, var(--gf-blue) 0%, var(--gf-blue-bright) 100%);
+  box-shadow: 0 6px 16px rgba(33, 75, 232, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* shine sweep on hover */
+button::before,
+.btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+
+button:hover::before,
+.btn:hover::before {
+  left: 130%;
+}
+
+button:hover,
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(33, 75, 232, 0.38);
+}
+
+button:active,
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 3px 8px rgba(33, 75, 232, 0.3);
+}
+
+button:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--gf-soft);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--gf-blue);
+}
+
+/* arrow that slides in on the main call-to-action buttons */
+.btn-arrow::after {
+  content: "→";
+  display: inline-block;
+  transform: translateX(-4px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.btn-arrow:hover::after {
+  transform: translateX(2px);
+  opacity: 1;
+}
+
+/* secondary / outline style */
+.btn-outline {
+  color: var(--gf-blue);
+  background: transparent;
+  border: 2px solid var(--gf-blue);
+  box-shadow: none;
+}
+.btn-outline:hover {
+  color: #fff;
+  background: var(--gf-blue);
+}
+
+/* soft style for small actions */
+.btn-soft {
+  color: var(--gf-navy);
+  background: var(--gf-soft);
+  box-shadow: none;
+}
+
+/* disabled and loading */
+button:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* respect people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  button, .btn, button::before, .btn::before, .btn-arrow::after {
+    transition: none;
+  }
+}
   }
 
   @media (max-width: 1024px) {
