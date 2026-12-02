@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 import { services } from "../data/services";
-import HeroArt from "../components/HeroArt";
 
 
 export default function Home() {
   return (
     <>
-     <section className="gf-hero">
+    <section className="gf-hero">
   <div className="container gf-hero-grid">
     <div className="gf-hero-text">
       <span className="gf-pill">Jobs · Contracts · Internships</span>
@@ -15,29 +14,52 @@ export default function Home() {
         GoFind brings freelancers, job seekers, clients and employers together
         in one place, with easy access to opportunities from around the world.
       </p>
-
       <div className="actions">
         <Link to="/jobs" className="btn btn-arrow">Browse opportunities</Link>
         <Link to="/signup" className="btn btn-outline">Create a free account</Link>
       </div>
-
-      <div className="gf-roles">
-        <span>Join as:</span>
-        <Link to="/signup?role=freelancer">Freelancer</Link>
-        <Link to="/signup?role=jobseeker">Job seeker</Link>
-        <Link to="/signup?role=employer">Employer</Link>
-        <Link to="/signup?role=client">Client</Link>
-      </div>
-
       <p className="gf-trust">Free to join · Open to everyone worldwide</p>
     </div>
 
-    <div className="gf-hero-visual">
-      <HeroArt />
+    <div className="gf-photo">
+      <img
+        src="/hero-team.webp"
+        srcSet="/hero-team-640.webp 640w, /hero-team.webp 1000w"
+        sizes="(max-width: 860px) 100vw, 50vw"
+        width="1000"
+        height="750"
+        alt="Three colleagues talking around a laptop in a bright, blue-walled office"
+      />
+      <div className="gf-float gf-float-top">
+        <span className="gf-float-dot">I</span>
+        <span>Marketing internship<small>Remote · Open now</small></span>
+      </div>
+      <div className="gf-float gf-float-bottom">
+        <span className="gf-float-dot">F</span>
+        <span>UI designer<small>Freelancer profile</small></span>
+      </div>
     </div>
   </div>
 </section>
 
+<section className="section">
+  <div className="container">
+    <div className="gf-role-strip">
+      <Link to="/signup?role=freelancer" className="gf-role-tile">
+        <strong>Freelancer</strong><span>Offer your skills and get hired</span>
+      </Link>
+      <Link to="/signup?role=jobseeker" className="gf-role-tile">
+        <strong>Job seeker</strong><span>Find jobs and internships</span>
+      </Link>
+      <Link to="/signup?role=employer" className="gf-role-tile">
+        <strong>Employer</strong><span>Post roles and review applicants</span>
+      </Link>
+      <Link to="/signup?role=client" className="gf-role-tile">
+        <strong>Client</strong><span>Hire a freelancer for a project</span>
+      </Link>
+    </div>
+  </div>
+</section>
       <section className="section">
         <div className="container">
           <h2>What we offer</h2>
