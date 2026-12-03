@@ -30,14 +30,14 @@ export default function Home() {
         height="750"
         alt="Three colleagues talking around a laptop in a bright, blue-walled office"
       />
-      <div className="gf-float gf-float-top">
-        <span className="gf-float-dot">I</span>
-        <span>Marketing internship<small>Remote · Open now</small></span>
-      </div>
-      <div className="gf-float gf-float-bottom">
-        <span className="gf-float-dot">F</span>
-        <span>UI designer<small>Freelancer profile</small></span>
-      </div>
+      <Link to="/jobs" className="gf-float gf-float-top">
+  <span className="gf-float-dot">I</span>
+  <span>Marketing internship<small>Browse internships</small></span>
+</Link>
+<Link to="/freelancers" className="gf-float gf-float-bottom">
+  <span className="gf-float-dot">F</span>
+  <span>UI designer<small>Find design freelancers</small></span>
+</Link>
     </div>
   </div>
 </section>
