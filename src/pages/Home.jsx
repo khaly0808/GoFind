@@ -75,24 +75,53 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <div className="container">
-          <h2>How it works</h2>
-          <div className="grid">
-            <div className="card">
-              <h3>1. Create an account</h3>
-              <p>Sign up for free as a freelancer or as an employer.</p>
-            </div>
-            <div className="card">
-              <h3>2. Post or apply</h3>
-              <p>Employers post opportunities. Freelancers build a profile and apply.</p>
-            </div>
-            <div className="card">
-              <h3>3. Get connected</h3>
-              <p>Employers see who applied and get in touch directly.</p>
-            </div>
-          </div>
+  <div className="container">
+    <h2>How it works</h2>
+    <div className="grid">
+      <div className="card">
+        <h3>1. Create a free account</h3>
+        <p>Join as a freelancer, job seeker, employer or client.</p>
+      </div>
+      <div className="card">
+        <h3>2. Build, post or apply</h3>
+        <p>Complete your profile, post an opportunity, or apply to one that fits you.</p>
+      </div>
+      <div className="card">
+        <h3>3. Get connected</h3>
+        <p>Employers see who applied, and clients find the right freelancer for their project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section className="gf-banner">
+  <div className="container">
+    <div className="gf-banner-card">
+      <figure className="gf-banner-photo">
+        <img
+          src="/banner.webp"
+          srcSet="/banner-640.webp 640w, /banner.webp 1000w"
+          sizes="(max-width: 860px) 100vw, 50vw"
+          width="1000"
+          height="800"
+          alt="Three creative professionals working in a bright blue and cream studio"
+          loading="lazy"
+        />
+      </figure>
+      <div className="gf-banner-text">
+        <h2>Hiring? Post a job, contract or internship.</h2>
+        <p>
+          Reach freelancers and job seekers from around the world, and review
+          everyone who applies in one place.
+        </p>
+        <div className="gf-banner-actions">
+          <Link to="/signup?role=employer" className="gf-cta-light">Join as an employer</Link>
+          <Link to="/freelancers" className="gf-cta-ghost">Hire a freelancer</Link>
         </div>
-      </section>
+      </div>
+    </div>
+  </div>
+</section>
 
       <section className="hero">
         <div className="container">
