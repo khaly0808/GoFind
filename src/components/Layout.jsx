@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 import Avatar from "./Avatar";
+import NewsletterForm from "./NewsletterForm";
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
@@ -44,9 +45,9 @@ export default function Layout() {
                 {profile?.role === "employer" && <NavLink to="/post-job">Post a job</NavLink>}
                 {profile?.is_admin && <NavLink to="/admin">Admin</NavLink>}
                 <NavLink to="/dashboard" className="nav-user">
-  <Avatar path={profile?.avatar_path} name={profile?.full_name} size={28} />
-  {profile?.full_name || "Dashboard"}
-</NavLink>
+                  <Avatar path={profile?.avatar_path} name={profile?.full_name} size={28} />
+                  {profile?.full_name || "Dashboard"}
+                </NavLink>
                 <button className="link-btn" onClick={signOut}>Sign out</button>
               </>
             ) : (
@@ -81,11 +82,15 @@ export default function Layout() {
             <p><a href="tel:+2347073644531">0707 364 4531</a></p>
             <p><Link to="/contact">Send an enquiry</Link></p>
           </div>
+          <div>
+            <strong>Stay updated</strong>
+            <NewsletterForm />
+          </div>
         </div>
-       <div className="container copy">
-  © {new Date().getFullYear()} GoFind. All rights reserved. ·{" "}
-  <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
-</div>
+        <div className="container copy">
+          © {new Date().getFullYear()} GoFind. All rights reserved. ·{" "}
+          <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
+        </div>
       </footer>
     </>
   );

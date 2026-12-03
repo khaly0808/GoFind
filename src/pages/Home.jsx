@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { services } from "../data/services";
-
+import WelcomePopup from "../components/WelcomePopup";
 
 export default function Home() {
   return (
     <>
-    <section className="gf-hero">
+      <WelcomePopup />
+      <section className="gf-hero">
   <div className="container gf-hero-grid">
     <div className="gf-hero-text">
       <span className="gf-pill">Jobs · Contracts · Internships</span>
