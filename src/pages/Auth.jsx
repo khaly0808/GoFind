@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "../lib/supabase";
@@ -11,22 +11,35 @@ const ROLE_HINTS = {
   client: "Browse freelancers and find the right person for your project.",
 };
 
+// Only accept a role from the link if it is one of the four real roles
+const isValidRole = (r) =>
+  typeof r === "string" && Object.prototype.hasOwnProperty.call(ROLE_HINTS, r);
+
 export default function Auth({ mode }) {
   const isSignup = mode === "signup";
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const ref = params.get("ref");
+  const roleParam = params.get("role");
 
   const [form, setForm] = useState({
     full_name: "",
     email: "",
     password: "",
-    role: "freelancer",
+    role: isValidRole(roleParam) ? roleParam : "freelancer",
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [captchaToken, setCaptchaToken] = useState(null);
   const captchaRef = useRef(null);
+
+  // If the link changes while this page is open (for example from
+  // /signup?role=client to /signup?role=employer), follow it
+  useEffect(() => {
+    if (isSignup && isValidRole(roleParam)) {
+      setForm((f) => ({ ...f, role: roleParam }));
+    }
+  }, [roleParam, isSignup]);
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -93,18 +106,24 @@ export default function Auth({ mode }) {
             <>
               <label>
                 Full name
-                <input name="full_name" value={form.full_name} onChange={update} required maxLength={100} />
+                <input
+                  name="full_name"
+                  value={form.full_name}
+                  onChange={update}
+                  required
+                  maxLength={100}
+                />
               </label>
-             <label>
-  Join GoFind as
-  <select name="role" value={form.role} onChange={update}>
-   <option value="freelancer">Freelancer (offer my skills to clients)</option>
-<option value="jobseeker">Job seeker (find a job, contract or internship)</option>
-<option value="employer">Employer (post jobs, contracts and internships)</option>
-<option value="client">Client (hire a freelancer for my project)</option>
-  </select>
-</label>
-<p className="muted" style={{ margin: 0 }}>{ROLE_HINTS[form.role]}</p>
+              <label>
+                Join GoFind as
+                <select name="role" value={form.role} onChange={update}>
+                  <option value="freelancer">Freelancer (offer my skills to clients)</option>
+                  <option value="jobseeker">Job seeker (find a job, contract or internship)</option>
+                  <option value="employer">Employer (post jobs, contracts and internships)</option>
+                  <option value="client">Client (hire a freelancer for my project)</option>
+                </select>
+              </label>
+              <p className="muted" style={{ margin: 0 }}>{ROLE_HINTS[form.role]}</p>
             </>
           )}
           <label>
@@ -113,7 +132,14 @@ export default function Auth({ mode }) {
           </label>
           <label>
             Password
-            <input name="password" type="password" value={form.password} onChange={update} required minLength={6} />
+            <input
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={update}
+              required
+              minLength={6}
+            />
           </label>
 
           {SITE_KEY && (
@@ -126,12 +152,12 @@ export default function Auth({ mode }) {
             />
           )}
 
-{isSignup && (
-  <p className="muted">
-    By signing up you agree to our <Link to="/terms">Terms</Link> and{" "}
-    <Link to="/privacy">Privacy Policy</Link>.
-  </p>
-)}
+          {isSignup && (
+            <p className="muted">
+              By signing up you agree to our <Link to="/terms">Terms</Link> and{" "}
+              <Link to="/privacy">Privacy Policy</Link>.
+            </p>
+          )}
           <button className="btn" disabled={busy}>
             {busy ? "Please wait..." : isSignup ? "Sign up" : "Log in"}
           </button>
