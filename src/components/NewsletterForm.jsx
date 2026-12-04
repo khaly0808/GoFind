@@ -22,31 +22,35 @@ export default function NewsletterForm() {
   }
 
   if (status === "done") {
-    return <p className="gf-news-msg">Thanks for subscribing. We will keep you posted.</p>;
+    return <p className="gf-news-msg">Thank you for subscribing. You will hear from us soon.</p>;
   }
 
   return (
     <form className="gf-news" onSubmit={submit}>
-      <label htmlFor="gf-news-email" className="gf-sr">Your email address</label>
+      <p className="gf-news-desc">
+        New jobs, internships and freelancers, delivered to your inbox.
+      </p>
+      <label htmlFor="gf-news-email" className="gf-sr">Email address</label>
       <div className="gf-news-row">
         <input
           id="gf-news-email"
           type="email"
           required
           maxLength={254}
-          placeholder="Your email address"
+          placeholder="Enter your email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" className="btn" disabled={status === "sending"}>
-          {status === "sending" ? "Sending..." : "Subscribe"}
+          {status === "sending" ? "Subscribing..." : "Subscribe"}
         </button>
       </div>
       {status === "error" && (
-        <p className="gf-news-msg">Something went wrong. Please try again.</p>
+        <p className="gf-news-msg">We could not complete your subscription. Please try again.</p>
       )}
       <p className="gf-news-note">
         By subscribing you agree to our <Link to="/privacy">Privacy Policy</Link>.
+        You can unsubscribe at any time by <Link to="/contact">contacting us</Link>.
       </p>
     </form>
   );

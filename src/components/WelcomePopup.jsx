@@ -5,12 +5,12 @@ import { useAuth } from "../lib/AuthContext";
 
 const KEY_SEEN = "gofind_popup_seen"; // time it was last closed
 const KEY_DONE = "gofind_popup_done"; // set once someone has subscribed
-const REPEAT_AFTER_DAYS = 4;
+const REPEAT_AFTER_DAYS = 7;
 
 const POINTS = [
-  "New jobs, contracts and internships",
-  "New freelancers and talent to hire",
-  "No spam. Unsubscribe any time.",
+  "New jobs, contracts and internships worldwide",
+  "Skilled freelancers ready to hire",
+  "Concise, relevant updates only",
 ];
 
 function Check() {
@@ -105,11 +105,11 @@ export default function WelcomePopup() {
                 <path d="M6.5 14.5l5 5 10-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h2 id="gfp-title">You are on the list</h2>
+            <h2 id="gfp-title">Thank you for subscribing</h2>
             <p>
               {hiring
-                ? "We will send you new freelancers and talent to hire."
-                : "We will send you new jobs, contracts and internships."}
+                ? "You will receive updates on new freelancers and talent available to hire."
+                : "You will receive updates on new jobs, contracts and internships."}
             </p>
             <Link to={hiring ? "/freelancers" : "/jobs"} className="btn btn-arrow" onClick={close}>
               {hiring ? "Browse freelancers" : "Browse opportunities"}
@@ -119,7 +119,10 @@ export default function WelcomePopup() {
           <>
             <div className="gfp-side">
               <span className="gfp-brand">GoFind</span>
-              <h2 id="gfp-title">Be first to know about new opportunities</h2>
+              <h2 id="gfp-title">Never miss a new opportunity</h2>
+              <p className="gfp-sub">
+                Join the GoFind mailing list and get relevant updates in your inbox.
+              </p>
               <ul className="gfp-points">
                 {POINTS.map((p) => (
                   <li key={p}>
@@ -131,7 +134,7 @@ export default function WelcomePopup() {
             </div>
 
             <div className="gfp-main">
-              <p className="gfp-lead">Free updates, straight to your inbox.</p>
+              <p className="gfp-lead">Choose what interests you</p>
 
               <div className="gfp-seg" role="radiogroup" aria-label="What are you here for?">
                 <button
@@ -148,18 +151,18 @@ export default function WelcomePopup() {
                   aria-checked={hiring}
                   onClick={() => setForm({ ...form, interest: "hire" })}
                 >
-                  I am looking to hire
+                  I want to hire talent
                 </button>
               </div>
 
               <form onSubmit={submit} className="gfp-form">
                 <div className="gfp-field">
-                  <label htmlFor="gfp-name">Name (optional)</label>
+                  <label htmlFor="gfp-name">Full name (optional)</label>
                   <input
                     id="gfp-name"
                     autoComplete="name"
                     maxLength={100}
-                    placeholder="Your name"
+                    placeholder="Enter your name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
@@ -173,14 +176,14 @@ export default function WelcomePopup() {
                     autoComplete="email"
                     required
                     maxLength={254}
-                    placeholder="you@example.com"
+                    placeholder="name@example.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
                 </div>
                 {status === "error" && (
                   <p className="gfp-error" role="alert">
-                    Something went wrong. Please try again.
+                    We could not complete your subscription. Please check your details and try again.
                   </p>
                 )}
                 <button
@@ -188,13 +191,15 @@ export default function WelcomePopup() {
                   className="btn btn-arrow gfp-submit"
                   disabled={status === "sending"}
                 >
-                  {status === "sending" ? "Sending..." : "Keep me updated"}
+                  {status === "sending" ? "Subscribing..." : "Subscribe for updates"}
                 </button>
               </form>
 
               <p className="gfp-fine">
                 By subscribing you agree to our{" "}
-                <Link to="/privacy" onClick={close}>Privacy Policy</Link>.
+                <Link to="/privacy" onClick={close}>Privacy Policy</Link>. You can
+                unsubscribe at any time by{" "}
+                <Link to="/contact" onClick={close}>contacting us</Link>.
               </p>
             </div>
           </>

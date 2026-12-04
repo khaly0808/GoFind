@@ -1008,3 +1008,6 @@ a.gf-float:focus-visible {
   .gfp-seg { margin: 12px 0; }
   .gfp-form { gap: 10px; }
 }
+.gfp-sub { margin: 0; font-size: 15px; line-height: 1.5; color: #D6E0FF; }
+.gf-news-desc { margin: 0 0 10px; font-size: 14px; line-height: 1.5; opacity: 0.85; }
+@media (max-width: 700px) { .gfp-sub { display: none; } }
