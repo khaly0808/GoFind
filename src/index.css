@@ -780,3 +780,225 @@ a.gf-float:focus-visible {
 .gf-news-msg { margin: 8px 0 0; font-size: 14px; }
 .gf-news-note { margin: 8px 0 0; font-size: 12px; opacity: 0.75; }
 .gf-modal .gf-news-msg { color: #b91c1c; }
+
+/* ================= welcome popup (pro) ================= */
+.gfp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 20, 45, 0.6);
+  backdrop-filter: blur(3px);
+  animation: gfp-fade 0.25s ease both;
+}
+.gfp-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  width: 100%;
+  max-width: 780px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: #fff;
+  color: #14213D;
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(11, 20, 45, 0.45);
+  animation: gfp-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gfp-modal--done { grid-template-columns: 1fr; max-width: 460px; }
+
+.gfp-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #EEF2FF;
+  color: #14213D;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.gfp-x:hover { background: #DCE6FF; }
+
+/* left brand panel */
+.gfp-side {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 36px 30px;
+  background: linear-gradient(160deg, #214BE8 0%, #0A2BC4 100%);
+  color: #fff;
+}
+.gfp-side::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+.gfp-brand {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 600;
+}
+.gfp-side h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #fff;
+}
+.gfp-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.gfp-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #E6EDFF;
+}
+.gfp-check {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* right form panel */
+.gfp-main { padding: 36px 32px 26px; }
+.gfp-lead {
+  margin: 0;
+  padding-right: 40px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #14213D;
+}
+.gfp-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 16px 0;
+  padding: 4px;
+  background: #EEF2FF;
+  border-radius: 12px;
+}
+.gfp-seg button {
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gfp-seg button[aria-checked="true"] {
+  background: #fff;
+  color: #214BE8;
+  box-shadow: 0 1px 4px rgba(20, 33, 61, 0.15);
+}
+.gfp-form { display: grid; gap: 12px; }
+.gfp-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+.gfp-field input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: #14213D;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+.gfp-field input:focus {
+  outline: none;
+  border-color: #214BE8;
+  box-shadow: 0 0 0 3px rgba(33, 75, 232, 0.18);
+}
+.gfp-submit { width: 100%; margin-top: 4px; }
+.gfp-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  color: #B91C1C;
+  font-size: 14px;
+}
+.gfp-fine {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #64748B;
+  text-align: center;
+}
+.gfp-fine a { color: #214BE8; }
+
+/* success state */
+.gfp-done { padding: 44px 32px 36px; text-align: center; }
+.gfp-done-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #EAF0FF;
+  color: #214BE8;
+}
+.gfp-done h2 { margin: 0 0 8px; color: #14213D; }
+.gfp-done p { margin: 0 0 20px; color: #475569; }
+
+@keyframes gfp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gfp-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gfp-overlay, .gfp-modal { animation: none; }
+}
+
+/* phones: brand panel becomes a short header */
+@media (max-width: 700px) {
+  .gfp-modal { grid-template-columns: 1fr; }
+  .gfp-side { gap: 10px; padding: 22px 22px 20px; }
+  .gfp-side h2 { padding-right: 36px; font-size: 21px; }
+  .gfp-points { display: none; }
+  .gfp-main { padding: 20px 22px 22px; }
+  .gfp-lead { padding-right: 0; }
+  .gfp-x { background: rgba(255, 255, 255, 0.22); color: #fff; }
+  .gfp-modal--done .gfp-x { background: #EEF2FF; color: #14213D; }
+}

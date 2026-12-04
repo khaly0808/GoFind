@@ -1,14 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 
 const KEY = "gofind_popup_seen";
+
+const POINTS = [
+  "New jobs, contracts and internships",
+  "New freelancers and talent to hire",
+  "No spam. Unsubscribe any time.",
+];
+
+function Check() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M2.5 6.2l2.4 2.4 4.6-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function WelcomePopup() {
   const { session } = useAuth();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", interest: "work" });
   const [status, setStatus] = useState("idle"); // idle | sending | done | error
+  const emailRef = useRef(null);
 
   // Show once, a few seconds after the page opens, and never to logged-in people
   useEffect(() => {
@@ -25,12 +41,18 @@ export default function WelcomePopup() {
     try { localStorage.setItem(KEY, "1"); } catch {}
   }
 
-  // Close with the Escape key
+  // While open: Escape closes, the page behind does not scroll, email box gets focus
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    emailRef.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
   }, [open]);
 
   async function submit(e) {
@@ -53,56 +75,121 @@ export default function WelcomePopup() {
 
   if (!open) return null;
 
+  const done = status === "done";
+  const hiring = form.interest === "hire";
+
   return (
-    <div className="gf-overlay" onClick={close}>
+    <div className="gfp-overlay" onClick={close}>
       <div
-        className="gf-modal"
+        className={"gfp-modal" + (done ? " gfp-modal--done" : "")}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="gf-modal-title"
+        aria-labelledby="gfp-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="gf-modal-x" onClick={close} aria-label="Close">&times;</button>
+        <button type="button" className="gfp-x" onClick={close} aria-label="Close">
+          &times;
+        </button>
 
-        {status === "done" ? (
-          <>
-            <h2 id="gf-modal-title">You are in!</h2>
-            <p>Thanks for joining. We will keep you posted on new opportunities.</p>
-            <button className="btn" onClick={close}>Continue</button>
-          </>
+        {done ? (
+          <div className="gfp-done">
+            <div className="gfp-done-icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M6.5 14.5l5 5 10-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 id="gfp-title">You are on the list</h2>
+            <p>
+              {hiring
+                ? "We will send you new freelancers and talent to hire."
+                : "We will send you new jobs, contracts and internships."}
+            </p>
+            <Link to={hiring ? "/freelancers" : "/jobs"} className="btn btn-arrow" onClick={close}>
+              {hiring ? "Browse freelancers" : "Browse opportunities"}
+            </Link>
+          </div>
         ) : (
           <>
-            <h2 id="gf-modal-title">Welcome to GoFind</h2>
-            <p>Leave your details and we will keep you posted on new jobs, internships and talent.</p>
-            <form onSubmit={submit} className="gf-modal-form">
-              <input
-                placeholder="Your name (optional)"
-                maxLength={100}
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-              <input
-                type="email"
-                required
-                maxLength={254}
-                placeholder="Your email address"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-              <select
-                value={form.interest}
-                onChange={(e) => setForm({ ...form, interest: e.target.value })}
-              >
-                <option value="work">I am looking for work</option>
-                <option value="hire">I am looking to hire</option>
-              </select>
-              <button type="submit" className="btn" disabled={status === "sending"}>
-                {status === "sending" ? "Sending..." : "Keep me updated"}
-              </button>
-              {status === "error" && (
-                <p className="gf-news-msg">Something went wrong. Please try again.</p>
-              )}
-            </form>
+            <div className="gfp-side">
+              <span className="gfp-brand">GoFind</span>
+              <h2 id="gfp-title">Be first to know about new opportunities</h2>
+              <ul className="gfp-points">
+                {POINTS.map((p) => (
+                  <li key={p}>
+                    <span className="gfp-check"><Check /></span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="gfp-main">
+              <p className="gfp-lead">Free updates, straight to your inbox.</p>
+
+              <div className="gfp-seg" role="radiogroup" aria-label="What are you here for?">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!hiring}
+                  onClick={() => setForm({ ...form, interest: "work" })}
+                >
+                  I am looking for work
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={hiring}
+                  onClick={() => setForm({ ...form, interest: "hire" })}
+                >
+                  I am looking to hire
+                </button>
+              </div>
+
+              <form onSubmit={submit} className="gfp-form">
+                <div className="gfp-field">
+                  <label htmlFor="gfp-name">Name (optional)</label>
+                  <input
+                    id="gfp-name"
+                    autoComplete="name"
+                    maxLength={100}
+                    placeholder="Your name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                </div>
+                <div className="gfp-field">
+                  <label htmlFor="gfp-email">Email address</label>
+                  <input
+                    id="gfp-email"
+                    ref={emailRef}
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  />
+                </div>
+                {status === "error" && (
+                  <p className="gfp-error" role="alert">
+                    Something went wrong. Please try again.
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  className="btn btn-arrow gfp-submit"
+                  disabled={status === "sending"}
+                >
+                  {status === "sending" ? "Sending..." : "Keep me updated"}
+                </button>
+              </form>
+
+              <p className="gfp-fine">
+                By subscribing you agree to our{" "}
+                <Link to="/privacy" onClick={close}>Privacy Policy</Link>.
+              </p>
+            </div>
           </>
         )}
       </div>
