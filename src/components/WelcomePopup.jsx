@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 
-const KEY = "gofind_popup_seen";
+const KEY_SEEN = "gofind_popup_seen"; // time it was last closed
+const KEY_DONE = "gofind_popup_done"; // set once someone has subscribed
+const REPEAT_AFTER_DAYS = 4;
 
 const POINTS = [
   "New jobs, contracts and internships",
@@ -29,16 +31,21 @@ export default function WelcomePopup() {
   // Show once, a few seconds after the page opens, and never to logged-in people
   useEffect(() => {
     if (session) return;
-    let seen = false;
-    try { seen = localStorage.getItem(KEY) === "1"; } catch {}
-    if (seen) return;
+    let hide = false;
+    try {
+      const done = localStorage.getItem(KEY_DONE) === "1";
+      const seen = Number(localStorage.getItem(KEY_SEEN) || 0);
+      const recent = seen && Date.now() - seen < REPEAT_AFTER_DAYS * 86400000;
+      hide = done || recent;
+    } catch {}
+    if (hide) return;
     const t = setTimeout(() => setOpen(true), 6000);
     return () => clearTimeout(t);
   }, [session]);
 
   function close() {
     setOpen(false);
-    try { localStorage.setItem(KEY, "1"); } catch {}
+    try { localStorage.setItem(KEY_SEEN, String(Date.now())); } catch {}
   }
 
   // While open: Escape closes, the page behind does not scroll, email box gets focus
@@ -70,7 +77,7 @@ export default function WelcomePopup() {
       return;
     }
     setStatus("done");
-    try { localStorage.setItem(KEY, "1"); } catch {}
+    try { localStorage.setItem(KEY_DONE, "1"); } catch {}
   }
 
   if (!open) return null;

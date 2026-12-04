@@ -1002,3 +1002,9 @@ a.gf-float:focus-visible {
   .gfp-x { background: rgba(255, 255, 255, 0.22); color: #fff; }
   .gfp-modal--done .gfp-x { background: #EEF2FF; color: #14213D; }
 }
+@media (max-height: 800px) {
+  .gfp-side { padding-top: 18px; padding-bottom: 16px; }
+  .gfp-main { padding-top: 16px; padding-bottom: 18px; }
+  .gfp-seg { margin: 12px 0; }
+  .gfp-form { gap: 10px; }
+}
