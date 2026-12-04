@@ -7,11 +7,19 @@ const KEY_SEEN = "gofind_popup_seen"; // time it was last closed
 const KEY_DONE = "gofind_popup_done"; // set once someone has subscribed
 const REPEAT_AFTER_DAYS = 7;
 
-const POINTS = [
-  "New jobs, contracts and internships worldwide",
-  "Skilled freelancers ready to hire",
-  "Concise, relevant updates only",
-];
+// Example content for the preview card (clearly labelled "Sample" on screen)
+const SAMPLE = {
+  work: [
+    { title: "Marketing internship", meta: "Remote", tag: "Internship" },
+    { title: "Content writer", meta: "Flexible hours", tag: "Contract" },
+    { title: "Project coordinator", meta: "Hybrid", tag: "Full-time" },
+  ],
+  hire: [
+    { title: "UI designer", meta: "Design and Creative", tag: "Freelancer" },
+    { title: "Content creator", meta: "Content Creation", tag: "Freelancer" },
+    { title: "Project manager", meta: "Project Management", tag: "Freelancer" },
+  ],
+};
 
 function Check() {
   return (
@@ -117,20 +125,37 @@ export default function WelcomePopup() {
           </div>
         ) : (
           <>
-            <div className="gfp-side">
-              <span className="gfp-brand">GoFind</span>
+            <div className="gfp-aside">
+              <div className="gfp-brandrow">
+                <span className="gfp-logo"><img src="/logo.png" alt="" /></span>
+                <span className="gfp-brandname">GoFind</span>
+              </div>
               <h2 id="gfp-title">Never miss a new opportunity</h2>
               <p className="gfp-sub">
                 Join the GoFind mailing list and get relevant updates in your inbox.
               </p>
-              <ul className="gfp-points">
-                {POINTS.map((p) => (
-                  <li key={p}>
-                    <span className="gfp-check"><Check /></span>
-                    {p}
-                  </li>
+
+              <div className="gfp-digest" aria-hidden="true">
+                <div className="gfp-digest-head">
+                  <span>{hiring ? "Talent you could hire" : "Opportunities for you"}</span>
+                  <em>Sample</em>
+                </div>
+                {SAMPLE[hiring ? "hire" : "work"].map((r) => (
+                  <div className="gfp-row" key={r.title}>
+                    <span className="gfp-dot">{r.title[0]}</span>
+                    <span className="gfp-row-text">
+                      <strong>{r.title}</strong>
+                      <small>{r.meta}</small>
+                    </span>
+                    <span className="gfp-tag">{r.tag}</span>
+                  </div>
                 ))}
-              </ul>
+              </div>
+
+              <p className="gfp-foot">
+                <span className="gfp-check"><Check /></span>
+                Free to join. Relevant updates only.
+              </p>
             </div>
 
             <div className="gfp-main">
