@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import MessageButton from "../components/MessageButton";
 import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
 import Avatar from "../components/Avatar";

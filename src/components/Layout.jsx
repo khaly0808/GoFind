@@ -43,6 +43,7 @@ export default function Layout() {
             {session ? (
               <>
                 {profile?.role === "employer" && <NavLink to="/post-job">Post a job</NavLink>}
+                <NavLink to="/messages">Messages</NavLink>
                 {profile?.is_admin && <NavLink to="/admin">Admin</NavLink>}
                 <NavLink to="/dashboard" className="nav-user">
                   <Avatar path={profile?.avatar_path} name={profile?.full_name} size={28} />
