@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import Avatar from "../components/Avatar";
+import EmojiPicker from "../components/EmojiPicker";
 
 const POLL_MS = 8000; // how often to check for new messages
 
@@ -21,6 +22,7 @@ function Thread({ id, me, other, onRead }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const scrollRef = useRef(null);
+  const inputRef = useRef(null);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -76,6 +78,20 @@ function Thread({ id, me, other, onRead }) {
     setSending(false);
   }
 
+  // Put the emoji where the cursor is
+  function addEmoji(emoji) {
+    const el = inputRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + emoji + text.slice(end);
+    if (next.length > 2000) return;
+    setText(next);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
+  }
+
   function onKeyDown(e) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -110,7 +126,9 @@ function Thread({ id, me, other, onRead }) {
 
       <form className="gfm-compose" onSubmit={send}>
         <label htmlFor="gfm-text" className="gf-sr">Write a message</label>
+        <EmojiPicker onPick={addEmoji} />
         <textarea
+          ref={inputRef}
           id="gfm-text"
           rows={2}
           maxLength={2000}
