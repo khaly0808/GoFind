@@ -58,7 +58,11 @@ export default function MessageButton({ freelancerId }) {
         maxLength={2000}
         required
         autoFocus
-        placeholder="Introduce yourself and describe what you need"
+        placeholder={
+  profile.role === "employer"
+    ? "Introduce your company and describe the role you're hiring for"
+    : "Describe your project, your budget and when you need it"
+}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />

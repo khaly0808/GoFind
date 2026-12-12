@@ -5,6 +5,7 @@ import { useAuth } from "../lib/AuthContext";
 import Avatar from "../components/Avatar";
 import AvatarUploader from "../components/AvatarUploader";
 import PortfolioEditor from "../components/PortfolioEditor";
+import ApplicantActions from "../components/ApplicantActions";
 import ExperienceEditor from "../components/ExperienceEditor";
 import { CATEGORIES } from "../data/categories";
 
@@ -53,7 +54,7 @@ function ClientView() {
       <h2>Hire a freelancer</h2>
       <p className="muted">
         Browse skilled freelancers, see their experience and portfolio, and
-        find the right person for your project. Messaging is coming soon.
+        find the right person for your project. Open a profile and choose Message to get in touch.
       </p>
       <p>
         <Link className="btn" to="/freelancers">Browse freelancers</Link>
@@ -77,7 +78,7 @@ function EmployerView({ userId }) {
       if (j?.length) {
         const { data: a } = await supabase
           .from("applications")
-          .select("id,job_id,freelancer_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
+          .select("id,status,job_id,freelancer_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
           .in("job_id", j.map((x) => x.id))
           .order("created_at", { ascending: false });
         setApps(a || []);
@@ -111,6 +112,7 @@ function EmployerView({ userId }) {
                   {a.profiles?.skills?.length > 0 && <div className="muted">Skills: {a.profiles.skills.join(", ")}</div>}
                   {a.message && <div>{a.message}</div>}
                   <div><Link to={`/freelancers/${a.freelancer_id}`}>View full profile →</Link></div>
+                  <ApplicantActions application={a} />
                 </div>
               ))}
             </div>
@@ -138,7 +140,7 @@ function MemberView({ profile, userId, isSeeker }) {
   useEffect(() => {
     supabase
       .from("applications")
-      .select("id,created_at,jobs(id,title,company_name)")
+      .select("id,status,created_at,jobs(id,title,company_name)")
       .eq("freelancer_id", userId)
       .order("created_at", { ascending: false })
       .then(({ data }) => setApps(data || []));
@@ -252,6 +254,7 @@ function MemberView({ profile, userId, isSeeker }) {
           <div className="card" key={a.id}>
             <h3>{a.jobs?.title}</h3>
             <p className="muted">{a.jobs?.company_name}</p>
+            <p>Status: <strong>{a.status === "accepted" ? "Accepted" : a.status === "declined" ? "Not selected" : "Waiting for the employer"}</strong></p>
           </div>
         ))}
       </div>
