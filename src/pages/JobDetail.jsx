@@ -4,16 +4,23 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 
 const LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
+const STATUS_LABEL = { pending: "Waiting for the employer", accepted: "Accepted", declined: "Not selected" };
 
 export default function JobDetail() {
   const { id } = useParams();
   const { session, profile } = useAuth();
+  const userId = session?.user?.id;
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [contact, setContact] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | already | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [err, setErr] = useState("");
+  const [mine, setMine] = useState(null); // my existing application
+  const [count, setCount] = useState(null); // applicants, for the job owner
+
+  const isOwner = !!userId && job?.employer_id === userId;
+  const canApply = ["freelancer", "jobseeker"].includes(profile?.role);
 
   useEffect(() => {
     supabase
@@ -27,48 +34,78 @@ export default function JobDetail() {
       });
   }, [id]);
 
+  useEffect(() => {
+    setMine(null);
+    setStatus("idle");
+    if (!userId || !canApply) return;
+    supabase
+      .from("applications")
+      .select("status")
+      .eq("job_id", id)
+      .eq("freelancer_id", userId)
+      .maybeSingle()
+      .then(({ data }) => setMine(data));
+  }, [id, userId, canApply]);
+
+  useEffect(() => {
+    setCount(null);
+    if (!isOwner) return;
+    supabase
+      .from("applications")
+      .select("id", { count: "exact", head: true })
+      .eq("job_id", id)
+      .then(({ count }) => setCount(count));
+  }, [id, isOwner]);
+
   const apply = async (e) => {
     e.preventDefault();
     setStatus("sending");
     setErr("");
     const { error } = await supabase.from("applications").insert({
       job_id: id,
-      freelancer_id: session.user.id,
+      freelancer_id: userId,
       message: message.trim() || null,
       contact: contact.trim(),
     });
     if (!error) setStatus("sent");
-    else if (error.code === "23505") setStatus("already");
+    else if (error.code === "23505") setMine({ status: "pending" });
     else {
       setErr(error.message);
       setStatus("error");
     }
   };
 
-  if (loading) return <p className="container section">Loading...</p>;
-  if (!job) return <p className="container section">This opportunity is not available.</p>;
+  function renderAction() {
+    if (isOwner) {
+      return (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Your opportunity</h2>
+          <p className="muted">
+            {job.status === "pending" ? "Pending approval" : job.status === "approved" ? "Live" : "Closed"}
+            {count !== null ? ` · ${count} applicant(s)` : ""}
+          </p>
+          <Link className="btn" to="/dashboard">View applicants</Link>
+        </div>
+      );
+    }
+    if (mine) {
+      return (
+        <div className="notice ok">
+          You have applied. Status: <strong>{STATUS_LABEL[mine.status] || STATUS_LABEL.pending}</strong>
+        </div>
+      );
+    }
+    // Employers and clients see no Apply section
+    if (session && !canApply) return null;
+    if (job.status !== "approved") return <p className="muted">This opportunity is not open for applications.</p>;
 
-  return (
-    <section className="section">
-      <div className="container narrow">
-        <p><Link to="/jobs">← All opportunities</Link></p>
-        <h1>{job.title}</h1>
-        <p className="muted">
-          {job.company_name} · {LABEL[job.job_type]}
-          {job.location ? ` · ${job.location}` : ""}
-          {job.is_remote ? " · Remote" : ""}
-        </p>
-        <p style={{ whiteSpace: "pre-wrap" }}>{job.description}</p>
-
+    return (
+      <>
         <h2>Apply</h2>
         {!session ? (
           <p><Link to="/login">Log in</Link> or <Link to="/signup">create a free account</Link> to apply.</p>
-       ) : !["freelancer", "jobseeker"].includes(profile?.role) ? (
-          <p className="muted">Only freelancer and job seeker accounts can apply.</p>
         ) : status === "sent" ? (
           <div className="notice ok">Application sent. Good luck!</div>
-        ) : status === "already" ? (
-          <div className="notice ok">You have already applied to this opportunity.</div>
         ) : (
           <form onSubmit={apply} className="form">
             <label>
@@ -85,6 +122,25 @@ export default function JobDetail() {
             {status === "error" && <div className="notice bad">{err}</div>}
           </form>
         )}
+      </>
+    );
+  }
+
+  if (loading) return <p className="container section">Loading...</p>;
+  if (!job) return <p className="container section">This opportunity is not available.</p>;
+
+  return (
+    <section className="section">
+      <div className="container narrow">
+        <p><Link to="/jobs">← All opportunities</Link></p>
+        <h1>{job.title}</h1>
+        <p className="muted">
+          {job.company_name} · {LABEL[job.job_type]}
+          {job.location ? ` · ${job.location}` : ""}
+          {job.is_remote ? " · Remote" : ""}
+        </p>
+        <p style={{ whiteSpace: "pre-wrap" }}>{job.description}</p>
+        {renderAction()}
       </div>
     </section>
   );
