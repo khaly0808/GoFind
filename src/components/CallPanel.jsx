@@ -92,6 +92,8 @@ export default function CallPanel({ conversationId, me, otherName }) {
     if (payload.type === "ring") {
       setCallId(payload.callId);
       setPhase("incoming");
+      } else if (payload.type === "accept") {
+  setPhase("consent");
     } else if (payload.type === "decline") {
       endLocally("declined");
     } else if (payload.type === "hangup") {
@@ -111,6 +113,10 @@ export default function CallPanel({ conversationId, me, otherName }) {
   function acceptIncoming() {
     setPhase("consent");
   }
+  function acceptIncoming() {
+  send({ type: "accept" });
+  setPhase("consent");
+}
 
   async function declineIncoming() {
     await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "declined" });
