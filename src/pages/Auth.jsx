@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Turnstile } from "@marsidev/react-turnstile";
+import PasswordField from "../components/PasswordField";
 import { supabase } from "../lib/supabase";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
@@ -111,7 +112,7 @@ export default function Auth({ mode }) {
           </label>
                    <label>
             Password
-            <input name="password" type="password" value={form.password} onChange={update} required minLength={6} />
+            <PasswordField name="password" value={form.password} onChange={update} required minLength={6} autoComplete={isSignup ? "new-password" : "current-password"} />
           </label>
 
           {!isSignup && (

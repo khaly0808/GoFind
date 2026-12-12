@@ -18,6 +18,7 @@ import Freelancers from "./pages/Freelancers";
 import FreelancerProfile from "./pages/FreelancerProfile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Messages from "./pages/Messages";
 
 export default function App() {
   return (
@@ -39,6 +40,8 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/post-job" element={<RequireAuth role="employer"><PostJob /></RequireAuth>} />
         <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
+<Route path="/messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
         <Route path="*" element={<p className="container section">Page not found.</p>} />
       </Route>

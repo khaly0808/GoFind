@@ -29,6 +29,7 @@ export default function ForgotPassword() {
 
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      // The link in the email sends the person to this page.
       redirectTo: `${window.location.origin}/reset-password`,
       captchaToken: captchaToken || undefined,
     });
@@ -52,7 +53,8 @@ export default function ForgotPassword() {
 
         {sent ? (
           <div className="notice">
-            If an account exists for {email}, a reset link is on its way. Check your inbox and spam folder.
+            If an account exists for {email}, a reset link is on its way. Check your inbox and spam folder,
+            then open the link on this same device.
           </div>
         ) : (
           <form onSubmit={submit} className="form">
