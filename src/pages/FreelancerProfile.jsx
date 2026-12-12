@@ -60,6 +60,9 @@ const { data: p } = await supabase
 )}
           </div>
         </div>
+<div style={{ margin: "16px 0" }}>
+  <MessageButton freelancerId={p.id} />
+</div>
 
         {p.skills?.length > 0 && (
           <p>{p.skills.map((s) => <span className="skill" key={s}>{s}</span>)}</p>
