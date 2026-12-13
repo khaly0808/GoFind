@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
+import MessageButton from "../components/MessageButton";
 
 const LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 const STATUS_LABEL = { pending: "Waiting for the employer", accepted: "Accepted", declined: "Not selected" };
@@ -21,6 +22,7 @@ export default function JobDetail() {
 
   const isOwner = !!userId && job?.employer_id === userId;
   const canApply = ["freelancer", "jobseeker"].includes(profile?.role);
+  const isClient = profile?.role === "client";
 
   useEffect(() => {
     supabase
@@ -88,6 +90,7 @@ export default function JobDetail() {
         </div>
       );
     }
+
     if (mine) {
       return (
         <div className="notice ok">
@@ -95,7 +98,18 @@ export default function JobDetail() {
         </div>
       );
     }
-    // Employers and clients see no Apply section
+
+    if (isClient) {
+      return (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Interested in this opportunity?</h2>
+          <p className="muted">Message {job.company_name || "the employer"} directly.</p>
+          <MessageButton freelancerId={job.employer_id} />
+        </div>
+      );
+    }
+
+    // Other employers viewing someone else's post see no action here
     if (session && !canApply) return null;
     if (job.status !== "approved") return <p className="muted">This opportunity is not open for applications.</p>;
 
