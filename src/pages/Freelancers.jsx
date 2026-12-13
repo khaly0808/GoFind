@@ -6,16 +6,32 @@ import { CATEGORIES, CATEGORY_LABEL } from "../data/categories";
 
 export default function Freelancers() {
   const [people, setPeople] = useState([]);
-  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // The chosen category lives in the page address, for example
-  // /freelancers?category=design-creative, so it can be linked to and bookmarked
+  // Both the category and the search text live in the page address, for
+  // example /freelancers?category=design-creative&q=react, so results can
+  // be linked to and bookmarked.
   const [params, setParams] = useSearchParams();
   const rawCat = params.get("category") || "";
   const cat = Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, rawCat) ? rawCat : "";
-  const setCat = (value) => setParams(value ? { category: value } : {}, { replace: true });
+  const q = params.get("q") || "";
+
+  const setCat = (value) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set("category", value);
+      else next.delete("category");
+      return next;
+    }, { replace: true });
+
+  const setQ = (value) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set("q", value);
+      else next.delete("q");
+      return next;
+    }, { replace: true });
 
   useEffect(() => {
     supabase
@@ -47,10 +63,13 @@ export default function Freelancers() {
   );
 
   const filtering = Boolean(cat || q.trim());
-  const clearFilters = () => {
-    setQ("");
-    setCat("");
-  };
+  const clearFilters = () =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("category");
+      next.delete("q");
+      return next;
+    }, { replace: true });
 
   return (
     <section className="section">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 const TYPES = [
@@ -16,26 +16,50 @@ export default function Jobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = searchParams.get("q") || "";
 
   useEffect(() => {
     setLoading(true);
-    let q = supabase
+    let query = supabase
       .from("jobs")
-      .select("id,title,company_name,job_type,location,is_remote,created_at")
+      .select("id,title,company_name,job_type,location,is_remote,description,created_at")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
-    if (type) q = q.eq("job_type", type);
-    q.then(({ data, error }) => {
+
+    if (type) query = query.eq("job_type", type);
+
+    const term = q.trim().replace(/[,%_]/g, " ").trim();
+    if (term) {
+      query = query.or(
+        `title.ilike.%${term}%,company_name.ilike.%${term}%,description.ilike.%${term}%`
+      );
+    }
+
+    query.then(({ data, error }) => {
       if (error) setError(error.message);
       else setJobs(data);
       setLoading(false);
     });
-  }, [type]);
+  }, [type, q]);
+
+  const clearSearch = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("q");
+    setSearchParams(next);
+  };
 
   return (
     <section className="section">
       <div className="container">
         <h1>Opportunities</h1>
+
+        {q && (
+          <p className="muted">
+            Showing results for "{q}". <button type="button" className="link-btn" onClick={clearSearch}>Clear search</button>
+          </p>
+        )}
+
         <div className="filters">
           {TYPES.map((t) => (
             <button
@@ -52,7 +76,11 @@ export default function Jobs() {
         {loading ? (
           <p>Loading...</p>
         ) : jobs.length === 0 ? (
-          <p>No opportunities posted yet. Check back soon.</p>
+          <p>
+            {q
+              ? "No opportunities match your search."
+              : "No opportunities posted yet. Check back soon."}
+          </p>
         ) : (
           <div className="list">
             {jobs.map((j) => (
