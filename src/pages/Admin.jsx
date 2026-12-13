@@ -6,6 +6,7 @@ export default function Admin() {
   const { profile } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
+  const [calls, setCalls] = useState([]);
   const [error, setError] = useState("");
 
   const load = async () => {
@@ -17,9 +18,17 @@ export default function Admin() {
       .from("enquiries")
       .select("*")
       .order("created_at", { ascending: false });
-    if (j.error || e.error) setError((j.error || e.error).message);
+    const c = await supabase
+      .from("call_logs")
+      .select(
+        "id,started_at,ended_at,outcome,recording_path,caller:caller_id(full_name),receiver:receiver_id(full_name)"
+      )
+      .order("started_at", { ascending: false })
+      .limit(100);
+    if (j.error || e.error || c.error) setError((j.error || e.error || c.error).message);
     setJobs(j.data || []);
     setEnquiries(e.data || []);
+    setCalls(c.data || []);
   };
 
   useEffect(() => {
@@ -86,7 +95,62 @@ export default function Admin() {
           ))}
           {enquiries.length === 0 && <p className="muted">No enquiries yet.</p>}
         </div>
+
+        <h2 style={{ marginTop: 40 }}>Calls</h2>
+        <div className="list">
+          {calls.map((c) => (
+            <CallRow key={c.id} call={c} />
+          ))}
+          {calls.length === 0 && <p className="muted">No calls yet.</p>}
+        </div>
       </div>
     </section>
+  );
+}
+
+function CallRow({ call }) {
+  const [url, setUrl] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+
+  const minutes =
+    call.ended_at && call.started_at
+      ? Math.max(0, Math.round((new Date(call.ended_at) - new Date(call.started_at)) / 60000))
+      : null;
+
+  async function play() {
+    if (!call.recording_path) return;
+    setLoading(true);
+    setErr("");
+    const { data, error } = await supabase.storage
+      .from("call-recordings")
+      .createSignedUrl(call.recording_path, 60 * 10); // link works for 10 minutes
+    setLoading(false);
+    if (error) setErr("Could not open this recording.");
+    else setUrl(data.signedUrl);
+  }
+
+  return (
+    <div className="card">
+      <h3>
+        {call.caller?.full_name || "Someone"} → {call.receiver?.full_name || "Someone"}
+      </h3>
+      <p className="muted">
+        {new Date(call.started_at).toLocaleString()} · {call.outcome}
+        {minutes !== null ? ` · ${minutes} min` : ""}
+      </p>
+      {call.recording_path ? (
+        url ? (
+          <audio controls src={url} style={{ width: "100%", marginTop: 8 }} />
+        ) : (
+          <button type="button" className="btn btn-outline" onClick={play} disabled={loading}>
+            {loading ? "Loading..." : "Play recording"}
+          </button>
+        )
+      ) : (
+        <p className="muted">No recording for this call.</p>
+      )}
+      {err && <div className="notice bad">{err}</div>}
+    </div>
   );
 }
