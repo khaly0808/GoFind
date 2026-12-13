@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import Avatar from "../components/Avatar";
+import { CATEGORY_LABEL } from "../data/categories";
 
 const TYPES = [
   { value: "", label: "All" },
@@ -14,6 +16,7 @@ const LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 export default function Jobs() {
   const [type, setType] = useState("");
   const [jobs, setJobs] = useState([]);
+  const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,24 +24,39 @@ export default function Jobs() {
 
   useEffect(() => {
     setLoading(true);
-    let query = supabase
+    const term = q.trim().replace(/[,%_]/g, " ").trim();
+
+    let jobQuery = supabase
       .from("jobs")
       .select("id,title,company_name,job_type,location,is_remote,description,created_at")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 
-    if (type) query = query.eq("job_type", type);
-
-    const term = q.trim().replace(/[,%_]/g, " ").trim();
+    if (type) jobQuery = jobQuery.eq("job_type", type);
     if (term) {
-      query = query.or(
+      jobQuery = jobQuery.or(
         `title.ilike.%${term}%,company_name.ilike.%${term}%,description.ilike.%${term}%`
       );
     }
 
-    query.then(({ data, error }) => {
-      if (error) setError(error.message);
-      else setJobs(data);
+    // When there's a search term, also check for freelancers that match it,
+    // since a term like a skill may describe a person rather than a job.
+    const peoplePromise = term
+      ? supabase
+          .from("profiles")
+          .select("id,full_name,headline,skills,country,avatar_path,category")
+          .eq("role", "freelancer")
+          .not("headline", "is", null)
+          .or(
+            `full_name.ilike.%${term}%,headline.ilike.%${term}%,country.ilike.%${term}%,skills.cs.{${term}}`
+          )
+          .limit(4)
+      : Promise.resolve({ data: [] });
+
+    Promise.all([jobQuery, peoplePromise]).then(([jobsRes, peopleRes]) => {
+      if (jobsRes.error) setError(jobsRes.error.message);
+      else setJobs(jobsRes.data);
+      setPeople(peopleRes.data || []);
       setLoading(false);
     });
   }, [type, q]);
@@ -58,6 +76,35 @@ export default function Jobs() {
           <p className="muted">
             Showing results for "{q}". <button type="button" className="link-btn" onClick={clearSearch}>Clear search</button>
           </p>
+        )}
+
+        {!loading && people.length > 0 && (
+          <>
+            <h2 style={{ marginTop: 24 }}>Freelancers</h2>
+            <div className="grid">
+              {people.map((p) => (
+                <div className="card" key={p.id}>
+                  <div className="card-head">
+                    <Avatar path={p.avatar_path} name={p.full_name} size={44} />
+                    <h3>
+                      <Link to={`/freelancers/${p.id}`}>{p.full_name || "Freelancer"}</Link>
+                    </h3>
+                  </div>
+                  {p.category && (
+                    <p style={{ margin: "0 0 6px" }}>
+                      <span className="skill">{CATEGORY_LABEL[p.category]}</span>
+                    </p>
+                  )}
+                  {p.headline && <p>{p.headline}</p>}
+                  <Link to={`/freelancers/${p.id}`}>View profile and work →</Link>
+                </div>
+              ))}
+            </div>
+            <p className="muted" style={{ marginTop: 8 }}>
+              <Link to={`/freelancers?q=${encodeURIComponent(q)}`}>See all freelancers matching "{q}" →</Link>
+            </p>
+            <h2 style={{ marginTop: 32 }}>Opportunities</h2>
+          </>
         )}
 
         <div className="filters">

@@ -194,19 +194,21 @@ export default function Layout() {
           {drawerOpen && <div className="gfm-backdrop" onClick={closeAll} aria-hidden="true" />}
         </div>
 
-        {/* Mobile-only search row */}
-        <div className="container gfm-mobile-search-row">
-          <form onSubmit={submitSearch} className="gfm-search">
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Search jobs, freelancers"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search jobs and freelancers"
-            />
-          </form>
-        </div>
+        {/* Mobile-only search row — homepage only, so it doesn't repeat on every page */}
+        {location.pathname === "/" && (
+          <div className="container gfm-mobile-search-row">
+            <form onSubmit={submitSearch} className="gfm-search">
+              <SearchIcon />
+              <input
+                type="search"
+                placeholder="Search jobs, freelancers"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search jobs and freelancers"
+              />
+            </form>
+          </div>
+        )}
       </header>
 
       <main>
