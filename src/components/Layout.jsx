@@ -9,40 +9,45 @@ export default function Layout() {
   const { session, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [open, setOpen] = useState(false); // mobile menu
-  const [accountOpen, setAccountOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false); // desktop dropdown only
   const [unread, setUnread] = useState(0);
+  const [query, setQuery] = useState("");
   const accountRef = useRef(null);
 
+  const closeAll = () => {
+    setDrawerOpen(false);
+    setAccountOpen(false);
+  };
+
+  // Unread badge: check on load, on every page change, and every 10s.
   useEffect(() => {
     if (!session) {
       setUnread(0);
       return;
     }
     let cancelled = false;
-
     const check = () => {
       supabase.rpc("unread_message_count").then(({ data, error }) => {
         if (!cancelled && !error) setUnread(data || 0);
       });
     };
-
-    check(); // on mount, and again whenever the page changes
+    check();
     const interval = setInterval(check, 10000);
     return () => {
       cancelled = true;
       clearInterval(interval);
     };
-    // re-check right after visiting Messages, so the badge clears quickly
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, location.pathname]);
 
+  // Close the desktop account dropdown on outside click / Escape.
   useEffect(() => {
     function onClick(e) {
       if (accountRef.current && !accountRef.current.contains(e.target)) setAccountOpen(false);
     }
     function onKey(e) {
-      if (e.key === "Escape") setAccountOpen(false);
+      if (e.key === "Escape") closeAll();
     }
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKey);
@@ -52,33 +57,85 @@ export default function Layout() {
     };
   }, []);
 
+  // Lock page scroll while the mobile drawer is open.
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
+
+  // Close the drawer automatically whenever the route changes.
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const q = query.trim();
+    navigate(q ? `/jobs?q=${encodeURIComponent(q)}` : "/jobs");
+    setDrawerOpen(false);
+  };
+
+  const badgeText = unread > 9 ? "9+" : unread;
+
   return (
     <>
       <header className="site-header">
-        <div className="container nav">
-          <Link
-            to="/"
-            className="brand"
-            style={{ display: "flex", alignItems: "center", gap: 10 }}
-          >
-            <img
-              src="/logo.png"
-              alt=""
-              style={{ height: 34, width: "auto", display: "block" }}
-            />
+        <div className="container gfm-header-row">
+          <Link to="/" className="brand" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <img src="/logo.png" alt="" style={{ height: 34, width: "auto", display: "block" }} />
             <span>GoFind</span>
           </Link>
 
-          <button
-            className="menu-btn"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? "Close" : "Menu"}
-          </button>
+          <div className="gfm-mobile-icons">
+            {session && (
+              <NavLink to="/messages" className="gfm-icon-wrap" aria-label="Messages">
+                <SendIcon />
+                {unread > 0 && <span className="gfm-badge">{badgeText}</span>}
+              </NavLink>
+            )}
+            <button
+              type="button"
+              className="menu-btn"
+              aria-expanded={drawerOpen}
+              aria-label={drawerOpen ? "Close menu" : "Open menu"}
+              onClick={() => setDrawerOpen((v) => !v)}
+            >
+              {drawerOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
 
-          <nav className={open ? "open" : ""}>
-            <div className="gfm-nav-primary" onClick={() => setOpen(false)}>
+          <nav className={drawerOpen ? "open" : ""}>
+            {/* Mobile-only: account summary, leads the drawer */}
+            {session ? (
+              <div className="gfm-mobile-account">
+                <div className="gfm-mobile-account-row">
+                  <Avatar path={profile?.avatar_path} name={profile?.full_name} size={38} />
+                  <div>
+                    <div className="gfm-mobile-account-name">{profile?.full_name || "Account"}</div>
+                    <div className="gfm-mobile-account-role">
+                      {ROLE_LABEL[profile?.role] || "Member"}
+                      {profile?.is_admin ? " · Admin" : ""}
+                    </div>
+                  </div>
+                </div>
+                <div className="gfm-mobile-account-actions">
+                  <Link to="/dashboard" onClick={closeAll}>Dashboard</Link>
+                  {profile?.is_admin && <Link to="/admin" onClick={closeAll}>Admin</Link>}
+                  <button type="button" className="gfm-signout" onClick={() => { closeAll(); signOut(); navigate("/"); }}>
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="gfm-mobile-guest">
+                <NavLink to="/login" onClick={closeAll}>Log in</NavLink>
+                <NavLink to="/signup" className="gfm-cta" onClick={closeAll}>Sign up</NavLink>
+              </div>
+            )}
+
+            <div className="gfm-nav-primary" onClick={closeAll}>
               <NavLink to="/" end>Home</NavLink>
               <NavLink to="/jobs">Jobs</NavLink>
               <NavLink to="/freelancers">Freelancers</NavLink>
@@ -91,23 +148,17 @@ export default function Layout() {
               {session ? (
                 <>
                   {profile?.role === "employer" && (
-                    <NavLink to="/post-job" className="gfm-cta" onClick={() => setOpen(false)}>
-                      Post a job
-                    </NavLink>
+                    <NavLink to="/post-job" className="gfm-cta" onClick={closeAll}>Post a job</NavLink>
                   )}
-                  <NavLink to="/messages" className="gfm-icon-link" onClick={() => setOpen(false)}>
+                  <NavLink to="/messages" className="gfm-icon-link gfm-desktop-only" onClick={closeAll}>
                     <span className="gfm-icon-wrap">
-                      <MessageIcon />
-                      {unread > 0 && (
-                        <span className="gfm-badge">{unread > 9 ? "9+" : unread}</span>
-                      )}
+                      <SendIcon />
+                      {unread > 0 && <span className="gfm-badge">{badgeText}</span>}
                     </span>
-                    <span className="gfm-icon-link-label">
-                      Messages{unread > 0 ? ` (${unread > 9 ? "9+" : unread})` : ""}
-                    </span>
+                    <span className="gfm-icon-link-label">Messages</span>
                   </NavLink>
 
-                  <div className="gfm-account" ref={accountRef}>
+                  <div className="gfm-account gfm-desktop-only" ref={accountRef}>
                     <button
                       type="button"
                       className="gfm-account-trigger"
@@ -118,28 +169,13 @@ export default function Layout() {
                       <span>{profile?.full_name || "Account"}</span>
                       <Chevron />
                     </button>
-
                     {accountOpen && (
                       <div className="gfm-account-menu" role="menu">
-                        <Link to="/dashboard" role="menuitem" onClick={() => { setAccountOpen(false); setOpen(false); }}>
-                          Dashboard
-                        </Link>
+                        <Link to="/dashboard" role="menuitem" onClick={closeAll}>Dashboard</Link>
                         {profile?.is_admin && (
-                          <Link to="/admin" role="menuitem" onClick={() => { setAccountOpen(false); setOpen(false); }}>
-                            Admin
-                          </Link>
+                          <Link to="/admin" role="menuitem" onClick={closeAll}>Admin</Link>
                         )}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="gfm-account-signout"
-                          onClick={() => {
-                            setAccountOpen(false);
-                            setOpen(false);
-                            signOut();
-                            navigate("/");
-                          }}
-                        >
+                        <button type="button" role="menuitem" className="gfm-account-signout" onClick={() => { closeAll(); signOut(); navigate("/"); }}>
                           Sign out
                         </button>
                       </div>
@@ -147,15 +183,29 @@ export default function Layout() {
                   </div>
                 </>
               ) : (
-                <>
-                  <NavLink to="/login" onClick={() => setOpen(false)}>Log in</NavLink>
-                  <NavLink to="/signup" className="gfm-cta" onClick={() => setOpen(false)}>
-                    Sign up
-                  </NavLink>
-                </>
+                <div className="gfm-desktop-only" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                  <NavLink to="/login">Log in</NavLink>
+                  <NavLink to="/signup" className="gfm-cta">Sign up</NavLink>
+                </div>
               )}
             </div>
           </nav>
+
+          {drawerOpen && <div className="gfm-backdrop" onClick={closeAll} aria-hidden="true" />}
+        </div>
+
+        {/* Mobile-only search row */}
+        <div className="container gfm-mobile-search-row">
+          <form onSubmit={submitSearch} className="gfm-search">
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Search jobs, freelancers"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search jobs and freelancers"
+            />
+          </form>
         </div>
       </header>
 
@@ -195,15 +245,42 @@ export default function Layout() {
   );
 }
 
-function MessageIcon() {
+const ROLE_LABEL = {
+  employer: "Employer",
+  client: "Client",
+  freelancer: "Freelancer",
+  jobseeker: "Job seeker",
+};
+
+function SendIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4.2 3.15A.5.5 0 0 1 3 21.25V6.5a1 1 0 0 1 1-1Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M21 3 3 10.5l7.5 2.5m10.5-10-4 17-6-7m10-10-10 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.6" />
+      <path d="m21 21-4.3-4.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

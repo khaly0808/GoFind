@@ -303,6 +303,7 @@ button:disabled,
   --gfm-blue-tint: #EEF1FD;
   --gfm-border: #E3E7F3;
   --gfm-muted: #5B6478;
+  --gfm-danger: #B3261E;
 }
 
 .site-header {
@@ -313,14 +314,15 @@ button:disabled,
   z-index: 30;
 }
 
-.site-header .nav {
+.gfm-header-row {
   display: flex;
   align-items: center;
   gap: 28px;
   min-height: 64px;
+  position: relative;
 }
 
-.site-header .brand {
+.brand {
   font-weight: 700;
   font-size: 19px;
   letter-spacing: -0.01em;
@@ -328,12 +330,18 @@ button:disabled,
   flex-shrink: 0;
 }
 
-.site-header nav {
+/* ---- Desktop nav (unchanged above 860px) ---- */
+.gfm-header-row nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex: 1;
   min-width: 0;
+}
+
+.gfm-mobile-account,
+.gfm-mobile-guest {
+  display: none;
 }
 
 .gfm-nav-primary {
@@ -368,13 +376,6 @@ button:disabled,
   border-left: 1px solid var(--gfm-border);
 }
 
-.gfm-nav-utility > a:not(.gfm-cta):not(.gfm-icon-link) {
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--gfm-muted);
-  text-decoration: none;
-}
-
 .gfm-cta {
   background: var(--gfm-blue);
   color: #fff !important;
@@ -384,6 +385,9 @@ button:disabled,
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  display: inline-block;
 }
 
 .gfm-cta:hover {
@@ -407,6 +411,33 @@ button:disabled,
 
 .gfm-icon-link-label {
   display: none;
+}
+
+.gfm-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  color: var(--gfm-muted);
+  text-decoration: none;
+}
+
+.gfm-icon-wrap:hover {
+  color: var(--gfm-blue);
+}
+
+.gfm-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gfm-blue);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 .gfm-account {
@@ -443,6 +474,7 @@ button:disabled,
   padding: 6px;
   display: flex;
   flex-direction: column;
+  z-index: 40;
 }
 
 .gfm-account-menu a,
@@ -466,93 +498,204 @@ button:disabled,
 }
 
 .gfm-account-signout {
-  color: #B3261E !important;
+  color: var(--gfm-danger) !important;
 }
 
-/* ---- Mobile ---- */
+/* ---- Mobile-only top bar icons ---- */
+.gfm-mobile-icons {
+  display: none;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  padding: 4px;
+  color: var(--ink, #10172A);
+  cursor: pointer;
+  line-height: 0;
+}
+
+/* ---- Mobile search row (its own line under the logo row) ---- */
+.gfm-mobile-search-row {
+  display: none;
+  padding-bottom: 12px;
+}
+
+.gfm-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gfm-blue-tint);
+  border-radius: 999px;
+  padding: 9px 14px;
+  color: var(--gfm-muted);
+}
+
+.gfm-search input {
+  border: none;
+  background: none;
+  outline: none;
+  flex: 1;
+  font-size: 14px;
+  color: var(--ink, #10172A);
+}
+
+.gfm-search input::placeholder {
+  color: var(--gfm-muted);
+}
+
+/* ---- Drawer backdrop ---- */
+.gfm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 23, 42, 0.35);
+  z-index: 35;
+}
+
 @media (max-width: 860px) {
+  .gfm-mobile-icons,
   .menu-btn {
-    display: block;
-    margin-left: auto;
+    display: flex;
   }
 
-  .site-header nav {
+  .gfm-mobile-search-row {
+    display: block;
+  }
+
+  .gfm-desktop-only {
+    display: none !important;
+  }
+
+  .gfm-mobile-account,
+  .gfm-mobile-guest {
+    display: flex;
+  }
+
+  .gfm-header-row nav {
     position: fixed;
-    inset: 64px 0 0 0;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: min(320px, 86vw);
     background: #fff;
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
     padding: 20px;
     gap: 20px;
-    display: none;
     overflow-y: auto;
+    box-shadow: -10px 0 30px rgba(16, 23, 42, 0.15);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 40;
   }
 
-  .site-header nav.open {
+  .gfm-header-row nav.open {
+    transform: translateX(0);
+  }
+
+  .gfm-mobile-account {
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gfm-border);
+  }
+
+  .gfm-mobile-account-row {
     display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gfm-mobile-account-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink, #10172A);
+  }
+
+  .gfm-mobile-account-role {
+    font-size: 12.5px;
+    color: var(--gfm-muted);
+  }
+
+  .gfm-mobile-account-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .gfm-mobile-account-actions a,
+  .gfm-mobile-account-actions button {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--gfm-border);
+    background: none;
+    text-decoration: none;
+    color: var(--ink, #10172A);
+    cursor: pointer;
+  }
+
+  .gfm-signout {
+    color: var(--gfm-danger) !important;
+    border-color: var(--gfm-border) !important;
+  }
+
+  .gfm-mobile-guest {
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gfm-border);
+  }
+
+  .gfm-mobile-guest a:not(.gfm-cta) {
+    text-align: center;
+    padding: 10px;
+    border-radius: 999px;
+    border: 1px solid var(--gfm-border);
+    color: var(--ink, #10172A);
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 500;
   }
 
   .gfm-nav-primary {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    align-items: stretch;
+    gap: 2px;
   }
 
   .gfm-nav-primary a {
-    width: 100%;
-    padding: 10px 0;
+    padding: 11px 2px;
     border-bottom: 1px solid var(--gfm-border);
   }
 
   .gfm-nav-utility {
+    border-left: none;
+    padding-left: 0;
     flex-direction: column;
     align-items: stretch;
-    border-left: none;
-    border-top: 1px solid var(--gfm-border);
-    padding: 16px 0 0;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .gfm-icon-link-label {
-    display: inline;
-  }
-
-  .gfm-account-trigger {
-    width: 100%;
-    justify-content: space-between;
-    border-radius: 10px;
-  }
-
-  .gfm-account-menu {
-    position: static;
-    box-shadow: none;
-    border: none;
-    padding: 4px 0 0;
+  .gfm-nav-utility .gfm-cta {
+    text-align: center;
   }
 }
 
 @media (min-width: 861px) {
-  .menu-btn {
-    display: none;
+  .gfm-mobile-icons,
+  .menu-btn,
+  .gfm-mobile-search-row,
+  .gfm-mobile-account,
+  .gfm-mobile-guest,
+  .gfm-backdrop {
+    display: none !important;
   }
-}
-.gfm-icon-wrap {
-  position: relative;
-  display: inline-flex;
-}
-
-.gfm-badge {
-  position: absolute;
-  top: -7px;
-  right: -9px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--gfm-blue);
-  color: #fff;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
 }
