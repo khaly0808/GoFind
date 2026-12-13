@@ -88,6 +88,19 @@ export default function Layout() {
             <span>GoFind</span>
           </Link>
 
+          {location.pathname === "/" && (
+            <form onSubmit={submitSearch} className="gfm-search gfm-desktop-search">
+              <SearchIcon />
+              <input
+                type="search"
+                placeholder="Search jobs, freelancers"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search jobs and freelancers"
+              />
+            </form>
+          )}
+
           <div className="gfm-mobile-icons">
             {session && (
               <NavLink to="/messages" className="gfm-icon-wrap" aria-label="Messages">

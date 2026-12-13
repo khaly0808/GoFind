@@ -548,6 +548,11 @@ button:disabled,
   color: var(--gfm-muted);
 }
 
+.gfm-desktop-search {
+  flex: 1;
+  max-width: 320px;
+}
+
 /* ---- Drawer backdrop ---- */
 .gfm-backdrop {
   position: fixed;
@@ -564,6 +569,10 @@ button:disabled,
 
   .gfm-mobile-search-row {
     display: block;
+  }
+
+  .gfm-desktop-search {
+    display: none !important;
   }
 
   .gfm-desktop-only {
