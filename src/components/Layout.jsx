@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate, useLocation } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import Avatar from "./Avatar";
 import NewsletterForm from "./NewsletterForm";
@@ -7,9 +8,34 @@ import NewsletterForm from "./NewsletterForm";
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false); // mobile menu
   const [accountOpen, setAccountOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
   const accountRef = useRef(null);
+
+  useEffect(() => {
+    if (!session) {
+      setUnread(0);
+      return;
+    }
+    let cancelled = false;
+
+    const check = () => {
+      supabase.rpc("unread_message_count").then(({ data, error }) => {
+        if (!cancelled && !error) setUnread(data || 0);
+      });
+    };
+
+    check(); // on mount, and again whenever the page changes
+    const interval = setInterval(check, 10000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+    // re-check right after visiting Messages, so the badge clears quickly
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, location.pathname]);
 
   useEffect(() => {
     function onClick(e) {
@@ -70,8 +96,15 @@ export default function Layout() {
                     </NavLink>
                   )}
                   <NavLink to="/messages" className="gfm-icon-link" onClick={() => setOpen(false)}>
-                    <MessageIcon />
-                    <span className="gfm-icon-link-label">Messages</span>
+                    <span className="gfm-icon-wrap">
+                      <MessageIcon />
+                      {unread > 0 && (
+                        <span className="gfm-badge">{unread > 9 ? "9+" : unread}</span>
+                      )}
+                    </span>
+                    <span className="gfm-icon-link-label">
+                      Messages{unread > 0 ? ` (${unread > 9 ? "9+" : unread})` : ""}
+                    </span>
                   </NavLink>
 
                   <div className="gfm-account" ref={accountRef}>
