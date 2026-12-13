@@ -296,3 +296,243 @@ button:disabled,
     border-right-color: var(--border);
   }
 }
+/* ---- Header redesign tokens ---- */
+:root {
+  --gfm-blue: #2A43D6;
+  --gfm-blue-dark: #1E30A8;
+  --gfm-blue-tint: #EEF1FD;
+  --gfm-border: #E3E7F3;
+  --gfm-muted: #5B6478;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--gfm-border);
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.site-header .nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 64px;
+}
+
+.site-header .brand {
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--ink, #10172A);
+  flex-shrink: 0;
+}
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+}
+
+.gfm-nav-primary {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.gfm-nav-primary a {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--gfm-muted);
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.gfm-nav-primary a:hover {
+  color: var(--ink, #10172A);
+}
+
+.gfm-nav-primary a.active {
+  color: var(--ink, #10172A);
+  border-bottom-color: var(--gfm-blue);
+}
+
+.gfm-nav-utility {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-left: 20px;
+  border-left: 1px solid var(--gfm-border);
+}
+
+.gfm-nav-utility > a:not(.gfm-cta):not(.gfm-icon-link) {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--gfm-muted);
+  text-decoration: none;
+}
+
+.gfm-cta {
+  background: var(--gfm-blue);
+  color: #fff !important;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gfm-cta:hover {
+  background: var(--gfm-blue-dark);
+}
+
+.gfm-icon-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--gfm-muted);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.gfm-icon-link:hover,
+.gfm-icon-link.active {
+  color: var(--gfm-blue);
+}
+
+.gfm-icon-link-label {
+  display: none;
+}
+
+.gfm-account {
+  position: relative;
+}
+
+.gfm-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid var(--gfm-border);
+  border-radius: 999px;
+  padding: 5px 12px 5px 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #10172A);
+  cursor: pointer;
+}
+
+.gfm-account-trigger:hover {
+  background: var(--gfm-blue-tint);
+}
+
+.gfm-account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid var(--gfm-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(16, 23, 42, 0.12);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gfm-account-menu a,
+.gfm-account-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink, #10172A);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.gfm-account-menu a:hover,
+.gfm-account-menu button:hover {
+  background: var(--gfm-blue-tint);
+}
+
+.gfm-account-signout {
+  color: #B3261E !important;
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 860px) {
+  .menu-btn {
+    display: block;
+    margin-left: auto;
+  }
+
+  .site-header nav {
+    position: fixed;
+    inset: 64px 0 0 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+    gap: 20px;
+    display: none;
+    overflow-y: auto;
+  }
+
+  .site-header nav.open {
+    display: flex;
+  }
+
+  .gfm-nav-primary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .gfm-nav-primary a {
+    width: 100%;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gfm-border);
+  }
+
+  .gfm-nav-utility {
+    flex-direction: column;
+    align-items: stretch;
+    border-left: none;
+    border-top: 1px solid var(--gfm-border);
+    padding: 16px 0 0;
+    gap: 12px;
+  }
+
+  .gfm-icon-link-label {
+    display: inline;
+  }
+
+  .gfm-account-trigger {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 10px;
+  }
+
+  .gfm-account-menu {
+    position: static;
+    box-shadow: none;
+    border: none;
+    padding: 4px 0 0;
+  }
+}
+
+@media (min-width: 861px) {
+  .menu-btn {
+    display: none;
+  }
+}
