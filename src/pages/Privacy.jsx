@@ -3,13 +3,13 @@ import LegalPage from "../components/LegalPage";
 const items = [
   {
     title: "Your account",
-    what: "Your name, email address, password, and whether you joined as a freelancer or an employer.",
+    what: "Your name, email address, password, and and the type of account you joined as (freelancer, employer, client or job seeker).",
     why: "To sign you in and give you the right tools.",
     who: "You and our team. Employers see your name when you apply to their job. Your password is held by our sign-in provider in a protected form that we cannot read.",
   },
   {
     title: "Your freelancer profile",
-    what: "A headline, your skills, your country and a short bio. All of it is optional.",
+    what: "A headline, your skills, your country, a short bio, experience and any portfolio items. All of it is optional.",
     why: "So clients and employers can find you.",
     who: "Everyone. Your freelancer profile is public.",
   },
@@ -42,6 +42,24 @@ const items = [
     what: "The name, email, topic and message you send through our Contact form.",
     why: "So we can reply to you.",
     who: "Our team.",
+  },
+  {
+    title: "Messages",
+    what: "The messages you send to other members. They are not end-to-end encrypted.",
+    why: "So members can talk, and so we can keep conversations safe and settle disputes.",
+    who: "The people in the conversation. Our administrators can also review them.",
+  },
+  {
+    title: "Voice calls and recordings",
+    what: "Who called whom, when, the outcome, and a recording of the call. Both people must accept recording before a call connects. If you don’t agree, use text chat. If a call is cut off, the part already recorded is kept.",
+    why: "For safety and to resolve disputes, based on our legitimate interest in protecting members.",
+    who: "Our administrators, who listen only when there is a complaint or safety concern.",
+  },
+  {
+    title: "Newsletter",
+    what: "The email address you sign up with.",
+    why: "To send the updates you asked for. You can ask us to stop at any time.",
+    who: "Our team and our email provider.",
   },
   {
     title: "Referrals",
@@ -84,9 +102,12 @@ const sections = [
     title: "The tools behind GoFind",
     content: (
       <p>
-        We rely on two services to run the site. Cloudflare hosts it and
-        provides the security check that keeps bots out. Supabase handles
-        sign-in and stores your information. They process data on our behalf.
+        We rely on three services to run the site. Cloudflare hosts it, provides
+        the security check that keeps bots out, and relays calls when a direct
+        connection isn’t possible. Supabase handles sign-in and stores your
+        information and call recordings. Brevo sends our emails. They process
+        data on our behalf. A direct call may reveal your internet (IP) address
+        to the other person.
       </p>
     ),
   },
@@ -118,7 +139,8 @@ const sections = [
     content: (
       <p>
         We keep your information while your account is active, and for as long
-        as we need it for the reasons above.
+        as we need it for the reasons above. Call recordings are deleted after 90
+        days unless they are needed for an open complaint.
       </p>
     ),
   },
@@ -129,7 +151,18 @@ const sections = [
       <p>
         You’re in control. Edit your profile from your dashboard whenever you
         like. You can also ask us to show you, correct or delete the
-        information we hold about you, just by getting in touch.
+        information we hold about you, or object to how we use it, just by getting
+        in touch. You can also complain to your local data protection authority.
+      </p>
+    ),
+  },
+  {
+    id: "world",
+    title: "Using GoFind from other countries",
+    content: (
+      <p>
+        GoFind is open to people worldwide, so your information may be stored or
+        processed outside your own country.
       </p>
     ),
   },
@@ -165,14 +198,14 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Your information, handled with care"
-      updated="30 November 2026"
+      updated="14 December 2026"
       intro="GoFind exists to connect people with opportunity. That only works if you can trust us with a few personal details, so here is exactly what we collect, why we collect it, and who gets to see it."
       summary={
         <>
           <strong>The short version</strong>
           <ul>
             <li>We collect only what the site needs to work.</li>
-            <li>Job posts and freelancer profiles are public. Applications go to the employer you apply to. Everything else stays between you and us.</li>
+            <li>Job posts and freelancer profiles are public. Applications go to the employer you apply to. Messages and call recordings can be reviewed by our administrators.</li>
             <li>We don’t sell your information and we don’t run advertising trackers.</li>
             <li>You can edit your profile any time, and you can ask us to delete your information.</li>
           </ul>

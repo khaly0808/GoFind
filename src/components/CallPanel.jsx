@@ -1,26 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-// Minimal one-to-one voice call over WebRTC, signaled through a Supabase
-// Realtime channel per conversation. Recording only starts after BOTH
-// people see the notice and click Agree.
+// One-to-one voice call over WebRTC, signaled through a Supabase Realtime
+// channel per conversation. The call connects only after BOTH people accept
+// the recording notice. The caller's browser records both voices.
 const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
 export default function CallPanel({ conversationId, me, otherName }) {
-  const [phase, setPhase] = useState("idle"); // idle | ringing | incoming | consent | live | ended
-  const [callId, setCallId] = useState(null);
+  const [phase, setPhase] = useState("idle"); // idle | ringing | incoming | consent | live
   const [myAgree, setMyAgree] = useState(false);
   const [otherAgree, setOtherAgree] = useState(false);
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState("");
 
+  // Refs, because the signal handler is created once and must see current values.
   const channelRef = useRef(null);
   const pcRef = useRef(null);
   const localStreamRef = useRef(null);
   const audioRef = useRef(null);
   const recorderRef = useRef(null);
-  const chunksRef = useRef([]);
-  const incomingOfferRef = useRef(null);
+  const audioCtxRef = useRef(null);
+  const callIdRef = useRef(null);
+  const isCallerRef = useRef(false);
+  const offerRef = useRef(null);
+  const iceQueueRef = useRef([]);
+  const sessionRef = useRef(0); // changes whenever a call is torn down
+  const busyRef = useRef(false);
 
   useEffect(() => {
     const ch = supabase.channel(`call:${conversationId}`, { config: { broadcast: { self: false } } });
@@ -32,8 +37,9 @@ export default function CallPanel({ conversationId, me, otherName }) {
     }).subscribe();
 
     return () => {
-      ch.unsubscribe();
+      if (busyRef.current) send({ type: "hangup" });
       cleanup();
+      ch.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
@@ -42,165 +48,25 @@ export default function CallPanel({ conversationId, me, otherName }) {
     channelRef.current?.send({ type: "broadcast", event: "signal", payload: { ...payload, from: me } });
   }
 
+  function setOutcome(outcome, path) {
+    const args = { call_id: callIdRef.current, new_outcome: outcome };
+    if (path) args.path = path;
+    return supabase.rpc("set_call_outcome", args);
+  }
+
   function cleanup() {
+    sessionRef.current += 1;
+    busyRef.current = false;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop(); // uploads
+    recorderRef.current = null;
     pcRef.current?.close();
     pcRef.current = null;
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
     localStreamRef.current = null;
-    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
-    recorderRef.current = null;
-  }
-
-  async function getMic() {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    localStreamRef.current = stream;
-    return stream;
-  }
-
-  function makePeerConnection(stream) {
-    const pc = new RTCPeerConnection(RTC_CONFIG);
-    stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-    pc.onicecandidate = (e) => {
-      if (e.candidate) send({ type: "ice", candidate: e.candidate, callId: callId });
-    };
-    pc.ontrack = (e) => {
-      if (audioRef.current) {
-        audioRef.current.srcObject = e.streams[0];
-        audioRef.current.play().catch(() => {});
-      }
-    };
-    pcRef.current = pc;
-    return pc;
-  }
-
-  // ---- Caller side ----
-  async function startCall() {
-    setError("");
-    try {
-      const { data, error } = await supabase.rpc("start_call", { cid: conversationId });
-      if (error) throw error;
-      setCallId(data);
-      setPhase("ringing");
-      send({ type: "ring", callId: data });
-    } catch {
-      setError("Could not start the call. Please try again.");
-    }
-  }
-
-  // ---- Receiver side ----
-  function handleSignal(payload) {
-    if (payload.type === "ring") {
-      setCallId(payload.callId);
-      setPhase("incoming");
-      } else if (payload.type === "accept") {
-  setPhase("consent");
-    } else if (payload.type === "decline") {
-      endLocally("declined");
-    } else if (payload.type === "hangup") {
-      endLocally("ended");
-    } else if (payload.type === "agree") {
-      setOtherAgree(true);
-    } else if (payload.type === "offer") {
-      incomingOfferRef.current = payload.offer;
-      connectAsReceiver(payload.offer);
-    } else if (payload.type === "answer") {
-      pcRef.current?.setRemoteDescription(new RTCSessionDescription(payload.answer));
-    } else if (payload.type === "ice") {
-      pcRef.current?.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
-    }
-  }
-
-  function acceptIncoming() {
-    setPhase("consent");
-  }
-  function acceptIncoming() {
-  send({ type: "accept" });
-  setPhase("consent");
-}
-
-  async function declineIncoming() {
-    await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "declined" });
-    send({ type: "decline" });
-    setPhase("idle");
-  }
-
-  async function agreeToRecording() {
-    setMyAgree(true);
-    send({ type: "agree" });
-    if (otherAgree || phase === "consent") {
-      // proceed once we know both sides; a short wait below checks the other flag
-    }
-  }
-
-  // Once both have agreed, the side that received the call makes the offer
-  // (keeps signaling simple: only one side ever creates the offer).
-  useEffect(() => {
-    if (phase === "consent" && myAgree && otherAgree) {
-      goLive();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myAgree, otherAgree, phase]);
-
-  async function goLive() {
-    try {
-      const stream = await getMic();
-      const pc = makePeerConnection(stream);
-      if (incomingOfferRef.current) {
-        // We are the receiver: answer the offer we already got
-        await pc.setRemoteDescription(new RTCSessionDescription(incomingOfferRef.current));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        send({ type: "answer", answer });
-      } else {
-        // We are the caller: create the offer now that both agreed
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        send({ type: "offer", offer });
-      }
-      await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "answered" });
-      startRecording(stream);
-      setPhase("live");
-    } catch {
-      setError("Could not access the microphone.");
-    }
-  }
-
-  async function connectAsReceiver(offer) {
-    incomingOfferRef.current = offer;
-    // Receiver waits in "consent" phase; goLive() runs once both agree.
-  }
-
-  function startRecording(stream) {
-    try {
-      const rec = new MediaRecorder(stream);
-      chunksRef.current = [];
-      rec.ondataavailable = (e) => chunksRef.current.push(e.data);
-      rec.onstop = uploadRecording;
-      rec.start();
-      recorderRef.current = rec;
-    } catch {
-      // Recording isn't supported in this browser; the call still proceeds.
-    }
-  }
-
-  async function uploadRecording() {
-    if (!chunksRef.current.length) return;
-    const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-    const path = `${me}/${callId}.webm`;
-    const { error } = await supabase.storage.from("call-recordings").upload(path, blob, { upsert: true });
-    if (!error) {
-      await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "ended", path });
-    }
-  }
-
-  async function hangUp() {
-    send({ type: "hangup" });
-    if (recorderRef.current && recorderRef.current.state !== "inactive") {
-      recorderRef.current.stop(); // triggers upload
-    } else {
-      await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "ended" });
-    }
-    endLocally("ended");
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    offerRef.current = null;
+    iceQueueRef.current = [];
   }
 
   function endLocally() {
@@ -208,13 +74,207 @@ export default function CallPanel({ conversationId, me, otherName }) {
     setPhase("idle");
     setMyAgree(false);
     setOtherAgree(false);
-    incomingOfferRef.current = null;
+    setMuted(false);
+  }
+
+  // ---- Signals ----
+  function handleSignal(payload) {
+    if (payload.type === "ring") {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      isCallerRef.current = false;
+      callIdRef.current = payload.callId;
+      setError("");
+      setPhase("incoming");
+    } else if (payload.type === "accept") {
+      setPhase("consent");
+    } else if (payload.type === "decline" || payload.type === "hangup") {
+      endLocally();
+    } else if (payload.type === "agree") {
+      setOtherAgree(true);
+    } else if (payload.type === "offer") {
+      offerRef.current = payload.offer;
+      answerIfReady();
+    } else if (payload.type === "answer") {
+      const pc = pcRef.current;
+      pc?.setRemoteDescription(new RTCSessionDescription(payload.answer)).then(flushIce).catch(() => {});
+    } else if (payload.type === "ice") {
+      if (pcRef.current?.remoteDescription) {
+        pcRef.current.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+      } else {
+        iceQueueRef.current.push(payload.candidate);
+      }
+    }
+  }
+
+  function flushIce() {
+    iceQueueRef.current.splice(0).forEach((c) => {
+      pcRef.current?.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+    });
+  }
+
+  // ---- Buttons ----
+  async function startCall() {
+    setError("");
+    busyRef.current = true;
+    isCallerRef.current = true;
+    const { data, error: rpcError } = await supabase.rpc("start_call", { cid: conversationId });
+    if (rpcError) {
+      busyRef.current = false;
+      setError("Could not start the call. Please try again.");
+      return;
+    }
+    callIdRef.current = data;
+    setPhase("ringing");
+    send({ type: "ring", callId: data });
+  }
+
+  function cancelCall() {
+    send({ type: "hangup" });
+    setOutcome("ended").then(() => {});
+    endLocally();
+  }
+
+  function acceptIncoming() {
+    send({ type: "accept" });
+    setPhase("consent");
+  }
+
+  async function declineCall() {
+    send({ type: "decline" });
+    endLocally();
+    await setOutcome("declined");
+  }
+
+  function agreeToRecording() {
+    // Created on the click so browsers (Safari especially) allow it to run.
+    if (isCallerRef.current) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtxRef.current = new Ctx();
+      audioCtxRef.current.resume().catch(() => {});
+    }
+    setMyAgree(true);
+    send({ type: "agree" });
+  }
+
+  useEffect(() => {
+    if (phase === "consent" && myAgree && otherAgree) goLive();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myAgree, otherAgree, phase]);
+
+  // ---- Connecting ----
+  // The caller makes the offer; the person receiving the call answers it.
+  async function goLive() {
+    const session = sessionRef.current;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (session !== sessionRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      localStreamRef.current = stream;
+      const pc = makePeerConnection(stream);
+      setPhase("live");
+      if (isCallerRef.current) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        send({ type: "offer", offer });
+      } else {
+        await answerIfReady();
+      }
+    } catch {
+      failCall("Could not access the microphone.");
+    }
+  }
+
+  async function answerIfReady() {
+    const pc = pcRef.current;
+    const offer = offerRef.current;
+    if (isCallerRef.current || !pc || !offer) return;
+    offerRef.current = null;
+    await pc.setRemoteDescription(new RTCSessionDescription(offer));
+    flushIce();
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    send({ type: "answer", answer });
+  }
+
+  function makePeerConnection(stream) {
+    const pc = new RTCPeerConnection(RTC_CONFIG);
+    stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+    pc.onicecandidate = (e) => {
+      if (e.candidate) send({ type: "ice", candidate: e.candidate });
+    };
+    pc.ontrack = (e) => {
+      if (audioRef.current) {
+        audioRef.current.srcObject = e.streams[0];
+        audioRef.current.play().catch(() => {});
+      }
+      if (isCallerRef.current && !recorderRef.current) startRecording(stream, e.streams[0]);
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "failed") failCall("The call could not connect. Please try text chat.");
+      if (pc.connectionState === "connected" && isCallerRef.current) setOutcome("answered").then(() => {});
+    };
+    pcRef.current = pc;
+    return pc;
+  }
+
+  function failCall(message) {
+    send({ type: "hangup" });
+    setOutcome("ended").then(() => {});
+    endLocally();
+    setError(message);
+  }
+
+  // ---- Recording (both voices mixed into one file) ----
+  function startRecording(local, remote) {
+    try {
+      const ctx = audioCtxRef.current;
+      const mix = ctx.createMediaStreamDestination();
+      ctx.createMediaStreamSource(local).connect(mix);
+      ctx.createMediaStreamSource(remote).connect(mix);
+
+      const rec = new MediaRecorder(mix.stream);
+      const chunks = [];
+      const callId = callIdRef.current;
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => uploadRecording(chunks, rec.mimeType, callId);
+      rec.start(1000);
+      recorderRef.current = rec;
+    } catch {
+      // Members were told every call is recorded, so don't continue without it.
+      failCall("Recording could not start on this browser, so the call was ended.");
+    }
+  }
+
+  async function uploadRecording(chunks, mimeType, callId) {
+    if (!chunks.length) return;
+    const type = mimeType || "audio/webm";
+    const ext = type.includes("mp4") ? "mp4" : "webm";
+    const path = `${me}/${callId}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from("call-recordings")
+      .upload(path, new Blob(chunks, { type }), { contentType: type.split(";")[0] });
+    if (uploadError) {
+      console.error("Recording upload failed:", uploadError);
+      setError("The call ended, but the recording could not be saved.");
+      return;
+    }
+    await supabase.rpc("set_call_outcome", { call_id: callId, new_outcome: "ended", path });
+  }
+
+  function hangUp() {
+    send({ type: "hangup" });
+    // The caller's upload sets the outcome and file path.
+    if (!recorderRef.current) setOutcome("ended").then(() => {});
+    endLocally();
   }
 
   function toggleMute() {
     const track = localStreamRef.current?.getAudioTracks()[0];
     if (track) {
-      track.enabled = muted; // currently muted -> enable; currently unmuted -> disable
+      track.enabled = muted;
       setMuted(!muted);
     }
   }
@@ -233,7 +293,7 @@ export default function CallPanel({ conversationId, me, otherName }) {
       {phase === "ringing" && (
         <div className="notice">
           Calling {otherName || "this person"}...{" "}
-          <button type="button" className="link-btn" onClick={() => { send({ type: "hangup" }); endLocally(); }}>
+          <button type="button" className="link-btn" onClick={cancelCall}>
             Cancel
           </button>
         </div>
@@ -243,27 +303,27 @@ export default function CallPanel({ conversationId, me, otherName }) {
         <div className="notice">
           <strong>{otherName || "Someone"} is calling you.</strong>
           <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-            <button type="button" className="btn" onClick={acceptIncoming}>Accept</button>
-            <button type="button" className="btn btn-outline" onClick={declineIncoming}>Decline</button>
+            <button type="button" className="btn" onClick={acceptIncoming}>Answer</button>
+            <button type="button" className="btn btn-outline" onClick={declineCall}>Decline</button>
           </div>
         </div>
       )}
 
       {phase === "consent" && (
         <div className="notice">
-          <strong>This call is recorded for safety.</strong>
+          <strong>This call will be recorded</strong>
           <p className="muted" style={{ margin: "6px 0" }}>
-            GoFind records calls between members so our team can review them if there's ever a problem.
-            The call will only connect once both of you agree.
+            GoFind records calls for safety and to resolve disputes. Admins listen only when there's a
+            complaint or safety concern. By selecting "Accept and join", you agree to the recording.
+            If you don't agree, select "Decline" and use text chat.{" "}
+            <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
           </p>
           {myAgree ? (
-            <p className="muted">Waiting for {otherName || "the other person"} to agree...</p>
+            <p className="muted">Waiting for {otherName || "the other person"} to accept...</p>
           ) : (
             <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className="btn" onClick={agreeToRecording}>Agree and continue</button>
-              <button type="button" className="btn btn-outline" onClick={() => { send({ type: "decline" }); endLocally(); }}>
-                Decline
-              </button>
+              <button type="button" className="btn" onClick={agreeToRecording}>Accept and join</button>
+              <button type="button" className="btn btn-outline" onClick={declineCall}>Decline</button>
             </div>
           )}
         </div>
@@ -271,7 +331,7 @@ export default function CallPanel({ conversationId, me, otherName }) {
 
       {phase === "live" && (
         <div className="notice">
-          <strong>On a call with {otherName || "this person"} · recording</strong>
+          <strong>On a call with {otherName || "this person"} (recorded)</strong>
           <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
             <button type="button" className="btn btn-outline" onClick={toggleMute}>
               {muted ? "Unmute" : "Mute"}

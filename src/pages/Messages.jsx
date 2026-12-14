@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
-import CallPanel from "../components/CallPanel";
+import { CallButton } from "../components/CallManager";
 import Avatar from "../components/Avatar";
 import EmojiPicker from "../components/EmojiPicker";
 
@@ -107,8 +107,13 @@ function Thread({ id, me, other, onRead }) {
         <Avatar path={other.other_avatar} name={other.other_name} size={40} />
         <strong>{other.other_name || "GoFind member"}</strong>
       </div>
-      <CallPanel conversationId={id} me={me} otherName={other.other_name} />
-
+      {new URLSearchParams(window.location.search).has("calltest") && (
+  <CallButton
+    conversationId={id}
+    otherId={other.other_id}
+    otherName={other.other_name}
+  />
+)}
       <div className="gfm-scroll" ref={scrollRef}>
         {loading ? (
           <p className="gfm-empty">Loading...</p>
