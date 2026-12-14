@@ -165,6 +165,10 @@ function MemberView({ profile, userId, isSeeker }) {
   const save = async (e) => {
     e.preventDefault();
     setError("");
+    if (!isSeeker && !form.headline.trim()) {
+      setError("Add a headline so clients and employers can see what you do.\nWithout one, your profile won't be listed.");
+      return;
+    }
     const shared = {
       headline: form.headline.trim() || null,
       bio: form.bio.trim() || null,
@@ -220,7 +224,14 @@ function MemberView({ profile, userId, isSeeker }) {
         )}
         <label>
           Headline
-          <input name="headline" value={form.headline} onChange={update} maxLength={120} placeholder={isSeeker ? "e.g. Marketing graduate seeking an internship" : "e.g. Project proposal writer"} />
+          <input
+            name="headline"
+            value={form.headline}
+            onChange={update}
+            maxLength={120}
+            required={!isSeeker}
+            placeholder={isSeeker ? "e.g. Marketing graduate seeking an internship" : "e.g. Project proposal writer"}
+          />
         </label>
         <label>
           Skills (comma separated)
@@ -236,7 +247,7 @@ function MemberView({ profile, userId, isSeeker }) {
         </label>
         <button className="btn">Save profile</button>
         {saved && <div className="notice ok">Saved.</div>}
-        {error && <div className="notice bad">{error}</div>}
+        {error && <div className="notice bad" style={{ whiteSpace: "pre-line" }}>{error}</div>}
       </form>
 
       <p style={{ marginTop: 24 }}>
