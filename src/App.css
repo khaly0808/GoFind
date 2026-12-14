@@ -708,3 +708,27 @@ button:disabled,
     display: none !important;
   }
 }
+.avatar-photo-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+}
+
+.avatar-plus-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gfm-blue);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+}
+
+.avatar-plus-btn:hover {
+  background: var(--gfm-blue-dark);
+}

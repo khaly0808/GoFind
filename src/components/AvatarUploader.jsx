@@ -89,10 +89,14 @@ export default function AvatarUploader() {
 
   return (
     <div className="avatar-row">
-      <Avatar path={profile.avatar_path} name={profile.full_name} size={96} />
-      <div>
-        <label className="btn btn-outline" style={{ cursor: busy ? "default" : "pointer" }}>
-          {busy ? "Working..." : profile.avatar_path ? "Change photo" : "Upload a photo"}
+      <div className="avatar-photo-wrap">
+        <Avatar path={profile.avatar_path} name={profile.full_name} size={96} />
+        <label
+          className="avatar-plus-btn"
+          aria-label={profile.avatar_path ? "Change photo" : "Upload a photo"}
+          style={{ cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}
+        >
+          <PlusIcon />
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -101,8 +105,10 @@ export default function AvatarUploader() {
             style={{ display: "none" }}
           />
         </label>
-        <p className="muted" style={{ margin: "8px 0 0" }}>
-          JPG, PNG or WebP. Your photo is public, and it is cropped to a square.
+      </div>
+      <div>
+        <p className="muted" style={{ margin: "0 0 4px" }}>
+          {busy ? "Uploading..." : "JPG, PNG or WebP. Your photo is public, and it is cropped to a square."}
         </p>
 
         {profile.avatar_path && !confirmRemove && (
@@ -122,5 +128,13 @@ export default function AvatarUploader() {
         {error && <div className="notice bad">{error}</div>}
       </div>
     </div>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
