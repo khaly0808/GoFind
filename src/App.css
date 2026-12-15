@@ -772,3 +772,13 @@ button:disabled,
   border-radius: 999px; background: var(--gfm-blue); color: #fff;
   font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center;
 }
+.gfm-day {
+  align-self: center;
+  margin: 14px 0 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--gfm-blue-tint);
+  color: var(--gfm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}

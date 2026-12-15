@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
@@ -8,12 +8,33 @@ import EmojiPicker from "../components/EmojiPicker";
 
 const POLL_MS = 8000; // how often to check for new messages
 
+const clock = (iso) =>
+  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+// Conversation list: time today, "Yesterday", or the date
 function timeLabel(iso) {
   const d = new Date(iso);
-  const sameDay = d.toDateString() === new Date().toDateString();
-  return sameDay
-    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString([], { day: "numeric", month: "short" });
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return clock(iso);
+  const y = new Date();
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+// Day headings inside a conversation
+function dayLabel(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return "Today";
+  const y = new Date();
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+    year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+  });
 }
 
 function Thread({ id, me, other, onRead }) {
@@ -107,27 +128,40 @@ function Thread({ id, me, other, onRead }) {
         <Avatar path={other.other_avatar} name={other.other_name} size={40} />
         <strong>{other.other_name || "GoFind member"}</strong>
       </div>
+
       {new URLSearchParams(window.location.search).has("calltest") && (
-  <CallButton
-    conversationId={id}
-    otherId={other.other_id}
-    otherName={other.other_name}
-  />
-)}
+        <CallButton
+          conversationId={id}
+          otherId={other.other_id}
+          otherName={other.other_name}
+        />
+      )}
+
       <div className="gfm-scroll" ref={scrollRef}>
         {loading ? (
           <p className="gfm-empty">Loading...</p>
         ) : msgs.length === 0 ? (
           <p className="gfm-empty">No messages yet.</p>
         ) : (
-          msgs.map((m) => (
-            <div key={m.id} className={"gfm-msg" + (m.sender_id === me ? " gfm-msg--me" : "")}>
-              <div className="gfm-bubble">{m.body}</div>
-              <span className="gfm-time">
-  {timeLabel(m.created_at)}
-  {m.sender_id === me ? (m.read_at ? " · Seen" : " · Sent") : ""}
-</span>
-            </div>
+          msgs.map((m, i) => (
+            <Fragment key={m.id}>
+              {(i === 0 ||
+                new Date(m.created_at).toDateString() !==
+                  new Date(msgs[i - 1].created_at).toDateString()) && (
+                <div className="gfm-day">{dayLabel(m.created_at)}</div>
+              )}
+              <div className={"gfm-msg" + (m.sender_id === me ? " gfm-msg--me" : "")}>
+                <div className="gfm-bubble">{m.body}</div>
+                <span className="gfm-time">
+                  {clock(m.created_at)}
+                  {m.sender_id === me
+                    ? m.read_at
+                      ? ` · Seen ${clock(m.read_at)}`
+                      : " · Sent"
+                    : ""}
+                </span>
+              </div>
+            </Fragment>
           ))
         )}
       </div>
@@ -204,25 +238,25 @@ export default function Messages() {
               </p>
             ) : (
               list.map((c) => (
-             <Link
-  key={c.id}
-  to={`/messages/${c.id}`}
-  className={
-    "gfm-item" +
-    (c.id === id ? " gfm-item--on" : "") +
-    (c.unread > 0 ? " gfm-item--unread" : "")
-  }
->
-  <Avatar path={c.other_avatar} name={c.other_name} size={44} />
-  <span className="gfm-item-text">
-    <strong>{c.other_name || "GoFind member"}</strong>
-    <small>{c.last_sender_id === me ? "You: " : ""}{c.last_body}</small>
-  </span>
-  <span className="gfm-item-meta">
-    <small>{timeLabel(c.last_at)}</small>
-    {c.unread > 0 && <span className="gfm-unread-count">{c.unread}</span>}
-  </span>
-</Link>
+                <Link
+                  key={c.id}
+                  to={`/messages/${c.id}`}
+                  className={
+                    "gfm-item" +
+                    (c.id === id ? " gfm-item--on" : "") +
+                    (c.unread > 0 ? " gfm-item--unread" : "")
+                  }
+                >
+                  <Avatar path={c.other_avatar} name={c.other_name} size={44} />
+                  <span className="gfm-item-text">
+                    <strong>{c.other_name || "GoFind member"}</strong>
+                    <small>{c.last_sender_id === me ? "You: " : ""}{c.last_body}</small>
+                  </span>
+                  <span className="gfm-item-meta">
+                    <small>{timeLabel(c.last_at)}</small>
+                    {c.unread > 0 && <span className="gfm-unread-count">{c.unread}</span>}
+                  </span>
+                </Link>
               ))
             )}
           </aside>
