@@ -782,3 +782,42 @@ button:disabled,
   font-size: 12px;
   font-weight: 600;
 }
+/* Mobile menu: ice white background, black semi-bold text */
+@media (max-width: 1120px) {
+  .gfm-header-row nav {
+    background: #F2F7FF;
+  }
+
+  .gfm-nav-primary a,
+  .gfm-nav-primary a:hover,
+  .gfm-nav-primary a.active,
+  .gfm-mobile-account-name,
+  .gfm-mobile-account-role,
+  .gfm-mobile-account-actions a,
+  .gfm-mobile-guest a:not(.gfm-cta) {
+    color: #000;
+    font-weight: 600;
+  }
+
+  .gfm-mobile-account-role {
+    font-weight: 500;
+  }
+
+  .gfm-nav-primary a,
+  .gfm-mobile-account,
+  .gfm-mobile-guest {
+    border-color: #DCE6F7;
+  }
+
+  .gfm-mobile-account-actions a,
+  .gfm-mobile-account-actions button,
+  .gfm-mobile-guest a:not(.gfm-cta) {
+    background: #fff;
+    border-color: #DCE6F7;
+  }
+
+  .gfm-mobile-account-actions .gfm-signout {
+    color: var(--gfm-danger) !important;
+    font-weight: 600;
+  }
+}
