@@ -37,6 +37,23 @@ function dayLabel(iso) {
   });
 }
 
+// Sent: one grey tick. Delivered: two grey. Read: two blue.
+function Ticks({ delivered, read }) {
+  const state = read ? "read" : delivered ? "delivered" : "sent";
+  const color = state === "read" ? "#2A7BFF" : "#8A93A6";
+  const label = { sent: "Sent", delivered: "Delivered", read: "Read" }[state];
+  return (
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="none" role="img" aria-label={label}
+      style={{ verticalAlign: "-1px", marginLeft: 4 }}>
+      <title>{label}</title>
+      <path d="M1 6.5 4.5 10 11 2" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      {state !== "sent" && (
+        <path d="M7 10 13.5 2" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}
+
 function Thread({ id, me, other, onRead }) {
   const [msgs, setMsgs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +66,7 @@ function Thread({ id, me, other, onRead }) {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id,sender_id,body,created_at,read_at")
+      .select("id,sender_id,body,created_at,delivered_at,read_at")
       .eq("conversation_id", id)
       .order("created_at", { ascending: true });
     if (error) {
@@ -154,11 +171,11 @@ function Thread({ id, me, other, onRead }) {
                 <div className="gfm-bubble">{m.body}</div>
                 <span className="gfm-time">
                   {clock(m.created_at)}
-                  {m.sender_id === me
-                    ? m.read_at
-                      ? ` · Seen ${clock(m.read_at)}`
-                      : " · Sent"
-                    : ""}
+                  {m.sender_id === me && (
+                    <span title={m.read_at ? `Read ${clock(m.read_at)}` : undefined}>
+                      <Ticks delivered={!!m.delivered_at} read={!!m.read_at} />
+                    </span>
+                  )}
                 </span>
               </div>
             </Fragment>
@@ -253,7 +270,12 @@ export default function Messages() {
                     <small>{c.last_sender_id === me ? "You: " : ""}{c.last_body}</small>
                   </span>
                   <span className="gfm-item-meta">
-                    <small>{timeLabel(c.last_at)}</small>
+                    <small>
+                      {c.last_sender_id === me && (
+                        <Ticks delivered={!!c.last_delivered_at} read={!!c.last_read_at} />
+                      )}{" "}
+                      {timeLabel(c.last_at)}
+                    </small>
                     {c.unread > 0 && <span className="gfm-unread-count">{c.unread}</span>}
                   </span>
                 </Link>
