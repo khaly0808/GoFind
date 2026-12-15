@@ -123,7 +123,10 @@ function Thread({ id, me, other, onRead }) {
           msgs.map((m) => (
             <div key={m.id} className={"gfm-msg" + (m.sender_id === me ? " gfm-msg--me" : "")}>
               <div className="gfm-bubble">{m.body}</div>
-              <span className="gfm-time">{timeLabel(m.created_at)}</span>
+              <span className="gfm-time">
+  {timeLabel(m.created_at)}
+  {m.sender_id === me ? (m.read_at ? " · Seen" : " · Sent") : ""}
+</span>
             </div>
           ))
         )}
@@ -201,21 +204,25 @@ export default function Messages() {
               </p>
             ) : (
               list.map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/messages/${c.id}`}
-                  className={"gfm-item" + (c.id === id ? " gfm-item--on" : "")}
-                >
-                  <Avatar path={c.other_avatar} name={c.other_name} size={44} />
-                  <span className="gfm-item-text">
-                    <strong>{c.other_name || "GoFind member"}</strong>
-                    <small>{c.last_body}</small>
-                  </span>
-                  <span className="gfm-item-meta">
-                    <small>{timeLabel(c.last_at)}</small>
-                    {c.unread > 0 && <span className="gfm-badge">{c.unread}</span>}
-                  </span>
-                </Link>
+             <Link
+  key={c.id}
+  to={`/messages/${c.id}`}
+  className={
+    "gfm-item" +
+    (c.id === id ? " gfm-item--on" : "") +
+    (c.unread > 0 ? " gfm-item--unread" : "")
+  }
+>
+  <Avatar path={c.other_avatar} name={c.other_name} size={44} />
+  <span className="gfm-item-text">
+    <strong>{c.other_name || "GoFind member"}</strong>
+    <small>{c.last_sender_id === me ? "You: " : ""}{c.last_body}</small>
+  </span>
+  <span className="gfm-item-meta">
+    <small>{timeLabel(c.last_at)}</small>
+    {c.unread > 0 && <span className="gfm-unread-count">{c.unread}</span>}
+  </span>
+</Link>
               ))
             )}
           </aside>
