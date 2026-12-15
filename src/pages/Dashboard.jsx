@@ -63,6 +63,72 @@ function ClientView() {
   );
 }
 
+const STATUS_LABEL = { pending: "Pending", accepted: "Accepted", declined: "Declined" };
+
+function contactHref(c) {
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `mailto:${c}`;
+  if (/^\+?[\d\s()-]{6,}$/.test(c)) return `tel:${c.replace(/[^\d+]/g, "")}`;
+  return null;
+}
+
+function ApplicantCard({ a, onStatusChange }) {
+  const p = a.profiles || {};
+  const status = STATUS_LABEL[a.status] ? a.status : "pending";
+  const skills = p.skills || [];
+  const contact = (a.contact || "").trim();
+  const href = contact ? contactHref(contact) : null;
+  const applied = new Date(a.created_at).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  return (
+    <div className="ap">
+      <div className="ap-head">
+        <Avatar path={p.avatar_path} name={p.full_name} size={52} />
+        <div className="ap-who">
+          <strong className="ap-name">{p.full_name || "Applicant"}</strong>
+          {p.headline && <span className="ap-headline">{p.headline}</span>}
+          <span className="ap-date">Applied {applied}</span>
+        </div>
+        <span className={`ap-badge ap-badge--${status}`}>{STATUS_LABEL[status]}</span>
+      </div>
+
+      {skills.length > 0 && (
+        <div className="ap-section">
+          <p className="ap-label">Skills</p>
+          <div>
+            {skills.map((s) => (
+              <span className="skill" key={s}>{s}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {a.message && (
+        <div className="ap-section">
+          <p className="ap-label">Application message</p>
+          <p className="ap-text">{a.message}</p>
+        </div>
+      )}
+
+      {contact && (
+        <div className="ap-section">
+          <p className="ap-label">Contact</p>
+          {href ? (
+            <a className="ap-contact" href={href}>{contact}</a>
+          ) : (
+            <span className="ap-contact">{contact}</span>
+          )}
+        </div>
+      )}
+
+      <ApplicantActions application={a} onStatusChange={onStatusChange} />
+    </div>
+  );
+}
+
 function EmployerView({ userId }) {
   const [jobs, setJobs] = useState([]);
   const [apps, setApps] = useState([]);
@@ -86,6 +152,9 @@ function EmployerView({ userId }) {
     })();
   }, [userId]);
 
+  const changeStatus = (id, status) =>
+    setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+
   return (
     <>
       <p><Link className="btn" to="/post-job">Post an opportunity</Link></p>
@@ -99,21 +168,10 @@ function EmployerView({ userId }) {
               <h3>{j.title}</h3>
               <p className="muted">
                 {j.status === "pending" ? "Pending approval" : j.status === "approved" ? "Live" : "Closed"} ·{" "}
-                {mine.length} applicant(s)
+                {mine.length} {mine.length === 1 ? "applicant" : "applicants"}
               </p>
               {mine.map((a) => (
-                <div key={a.id} className="applicant">
-                  <span className="inline-person">
-                    <Avatar path={a.profiles?.avatar_path} name={a.profiles?.full_name} size={36} />
-                    <strong>{a.profiles?.full_name || "Applicant"}</strong>
-                  </span>
-                  {a.profiles?.headline ? ` · ${a.profiles.headline}` : ""}
-                  <div className="muted">Contact: {a.contact}</div>
-                  {a.profiles?.skills?.length > 0 && <div className="muted">Skills: {a.profiles.skills.join(", ")}</div>}
-                  {a.message && <div>{a.message}</div>}
-                  <div><Link to={`/freelancers/${a.freelancer_id}`}>View full profile →</Link></div>
-                  <ApplicantActions application={a} />
-                </div>
+                <ApplicantCard key={a.id} a={a} onStatusChange={changeStatus} />
               ))}
             </div>
           );

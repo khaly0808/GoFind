@@ -1255,3 +1255,87 @@ a.gf-float:focus-visible {
   .gfm-back { display: inline; }
   .gfm-msg { max-width: 90%; }
 }
+/* ================= applicant cards (employer dashboard) ================= */
+.ap { border-top: 1px solid var(--line); padding: 20px 0 4px; }
+.ap-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.ap-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ap-name { font-size: 1.05rem; color: var(--ink); }
+.ap-headline { font-size: 0.95rem; color: var(--text); }
+.ap-date { font-size: 0.82rem; color: #64748B; }
+
+.ap-badge {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ap-badge--pending { background: #FEF3C7; color: #92400E; }
+.ap-badge--accepted { background: #DCFCE7; color: #166534; }
+.ap-badge--declined { background: #FEE2E2; color: #991B1B; }
+
+.ap-section { margin-bottom: 16px; }
+.ap-label {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+.ap-text {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-radius: 10px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ap-contact { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 16px 0 16px;
+  border-top: 1px solid var(--line);
+}
+.ap-btn,
+.ap-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.ap-btn {
+  padding: 0 20px;
+  border: 2px solid #CBD5E1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ap-btn:hover { background: var(--blue-tint); border-color: var(--blue); }
+.ap-btn--ok { border-color: #15803D; color: #15803D; }
+.ap-btn--ok:hover { background: #DCFCE7; border-color: #15803D; }
+.ap-btn--no { border-color: #B91C1C; color: #B91C1C; }
+.ap-btn--no:hover { background: #FEE2E2; border-color: #B91C1C; }
+.ap-btn:disabled { opacity: 0.55; cursor: default; }
+
+.ap-msg:empty { display: none; }
+.ap-msg:has(.gfm-start) { flex: 1 1 100%; order: 5; }
+
+@media (max-width: 520px) {
+  .ap-actions > * { flex: 1 1 calc(50% - 8px); }
+  .ap-btn, .ap-msg .btn { width: 100%; }
+}
