@@ -235,7 +235,7 @@ export default function Messages() {
   }, [loadList]);
 
   const current = list.find((c) => c.id === id);
-  const canStart = profile?.role === "employer" || profile?.role === "client";
+  const canStart = ["employer", "client", "jobseeker"].includes(profile?.role);
 
   return (
     <section className="section">
@@ -249,9 +249,11 @@ export default function Messages() {
               <p className="gfm-empty">Loading...</p>
             ) : list.length === 0 ? (
               <p className="gfm-empty">
-                {canStart
-                  ? "No conversations yet. Open a freelancer's profile and choose Message to start one."
-                  : "No messages yet. When an employer or client contacts you, it will appear here."}
+               {canStart
+  ? profile?.role === "jobseeker"
+    ? "No conversations yet. Open a job and choose Message to contact the employer."
+    : "No conversations yet. Open a freelancer's profile and choose Message to start one."
+  : "No messages yet. When an employer or client contacts you, it will appear here."}
               </p>
             ) : (
               list.map((c) => (

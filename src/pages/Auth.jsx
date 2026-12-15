@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const ROLE_HINTS = {
   freelancer: "Create a profile, share your portfolio and apply for opportunities.",
+  jobseeker: "Find full-time, part-time, contract and internship roles, apply, and message employers.",
   employer: "Post opportunities and review the people who apply.",
   client: "Browse freelancers and find the right person for your project.",
 };
@@ -17,12 +18,13 @@ export default function Auth({ mode }) {
   const [params] = useSearchParams();
   const ref = params.get("ref");
 
-  const [form, setForm] = useState({
-    full_name: "",
-    email: "",
-    password: "",
-    role: "freelancer",
-  });
+ const roleParam = params.get("role");
+const [form, setForm] = useState({
+  full_name: "",
+  email: "",
+  password: "",
+  role: Object.keys(ROLE_HINTS).includes(roleParam) ? roleParam : "freelancer",
+});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [captchaToken, setCaptchaToken] = useState(null);
@@ -99,6 +101,7 @@ export default function Auth({ mode }) {
   Join GoFind as
   <select name="role" value={form.role} onChange={update}>
     <option value="freelancer">Freelancer (showcase my skills and find work)</option>
+    <option value="jobseeker">Job Seeker (find full-time, part-time, contract and internship roles)</option>
     <option value="employer">Employer (post jobs, contracts and internships)</option>
     <option value="client">Client (hire a freelancer for my project)</option>
   </select>

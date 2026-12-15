@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 
-// Shown on a freelancer's profile. Only employers and clients can start a conversation.
-export default function MessageButton({ freelancerId }) {
+// Employers and clients can message freelancers and job seekers.
+// Clients and job seekers can message an employer (pass toEmployer on job pages).
+export default function MessageButton({ freelancerId, toEmployer = false }) {
   const { session, profile } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -16,12 +17,18 @@ export default function MessageButton({ freelancerId }) {
     return (
       <p className="muted">
         <Link to="/login">Log in</Link> or <Link to="/signup">create an account</Link> to
-        message this freelancer.
+        message {toEmployer ? "the employer" : "this freelancer"}.
       </p>
     );
   }
   if (session.user.id === freelancerId) return null;
-  if (profile?.role !== "employer" && profile?.role !== "client") return null;
+
+  const role = profile?.role;
+  const canMessage =
+    role === "employer" ||
+    role === "client" ||
+    (role === "jobseeker" && toEmployer);
+  if (!canMessage) return null;
 
   async function send(e) {
     e.preventDefault();
@@ -49,6 +56,13 @@ export default function MessageButton({ freelancerId }) {
     );
   }
 
+  const placeholder =
+    role === "employer"
+      ? "Introduce your company and describe the role you're hiring for"
+      : role === "jobseeker"
+      ? "Introduce yourself and say which role or internship you're interested in"
+      : "Describe your project, your budget and when you need it";
+
   return (
     <form className="gfm-start" onSubmit={send}>
       <label htmlFor="gfm-first">Your message</label>
@@ -58,11 +72,7 @@ export default function MessageButton({ freelancerId }) {
         maxLength={2000}
         required
         autoFocus
-        placeholder={
-  profile.role === "employer"
-    ? "Introduce your company and describe the role you're hiring for"
-    : "Describe your project, your budget and when you need it"
-}
+        placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />

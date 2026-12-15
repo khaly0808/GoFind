@@ -23,6 +23,7 @@ export default function JobDetail() {
   const isOwner = !!userId && job?.employer_id === userId;
   const canApply = ["freelancer", "jobseeker"].includes(profile?.role);
   const isClient = profile?.role === "client";
+  const isJobseeker = profile?.role === "jobseeker";
 
   useEffect(() => {
     supabase
@@ -77,6 +78,15 @@ export default function JobDetail() {
     }
   };
 
+  const messageCard = (title) => (
+    <div className="card" style={{ marginTop: 16 }}>
+      {title && <h2 style={{ marginTop: 0 }}>{title}</h2>}
+      <p className="muted">Message {job.company_name || "the employer"} directly.</p>
+      <MessageButton freelancerId={job.employer_id} />
+      <MessageButton freelancerId={job.employer_id} toEmployer />
+    </div>
+  );
+
   function renderAction() {
     if (isOwner) {
       return (
@@ -93,20 +103,17 @@ export default function JobDetail() {
 
     if (mine) {
       return (
-        <div className="notice ok">
-          You have applied. Status: <strong>{STATUS_LABEL[mine.status] || STATUS_LABEL.pending}</strong>
-        </div>
+        <>
+          <div className="notice ok">
+            You have applied. Status: <strong>{STATUS_LABEL[mine.status] || STATUS_LABEL.pending}</strong>
+          </div>
+          {isJobseeker && messageCard()}
+        </>
       );
     }
 
     if (isClient) {
-      return (
-        <div className="card">
-          <h2 style={{ marginTop: 0 }}>Interested in this opportunity?</h2>
-          <p className="muted">Message {job.company_name || "the employer"} directly.</p>
-          <MessageButton freelancerId={job.employer_id} />
-        </div>
-      );
+      return messageCard("Interested in this opportunity?");
     }
 
     // Other employers viewing someone else's post see no action here
@@ -136,6 +143,7 @@ export default function JobDetail() {
             {status === "error" && <div className="notice bad">{err}</div>}
           </form>
         )}
+        {session && isJobseeker && messageCard("Have a question first?")}
       </>
     );
   }
