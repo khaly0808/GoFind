@@ -206,6 +206,12 @@ function Thread({ id, me, other, onRead }) {
   );
 }
 
+const EMPTY_INBOX = {
+  client: "Open a freelancer's profile and select Message to begin.",
+  employer: "Open a freelancer's profile and select Message to begin.",
+  freelancer: "Enquiries from employers and clients will appear here.",
+  jobseeker: "Open a job listing and select Message to contact the employer.",
+};
 export default function Messages() {
   const { id } = useParams(); // the open conversation, if any
   const { session, profile } = useAuth();
@@ -235,8 +241,6 @@ export default function Messages() {
   }, [loadList]);
 
   const current = list.find((c) => c.id === id);
-  const canStart = ["employer", "client", "jobseeker"].includes(profile?.role);
-
   return (
     <section className="section">
       <div className="container">
@@ -249,11 +253,7 @@ export default function Messages() {
               <p className="gfm-empty">Loading...</p>
             ) : list.length === 0 ? (
               <p className="gfm-empty">
-               {canStart
-  ? profile?.role === "jobseeker"
-    ? "No conversations yet. Open a job and choose Message to contact the employer."
-    : "No conversations yet. Open a freelancer's profile and choose Message to start one."
-  : "No messages yet. When an employer or client contacts you, it will appear here."}
+              {EMPTY_INBOX[profile?.role] || EMPTY_INBOX.freelancer}
               </p>
             ) : (
               list.map((c) => (

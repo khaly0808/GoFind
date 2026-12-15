@@ -27,7 +27,8 @@ export default function Layout() {
       return;
     }
     let cancelled = false;
-    const check = () => {
+        const check = () => {
+      supabase.rpc("mark_messages_delivered").then(() => {});
       supabase.rpc("unread_message_count").then(({ data, error }) => {
         if (!cancelled && !error) setUnread(data || 0);
       });
@@ -76,12 +77,6 @@ export default function Layout() {
     navigate(q ? `/jobs?q=${encodeURIComponent(q)}` : "/jobs");
     setDrawerOpen(false);
   };
-    const check = () => {
-      supabase.rpc("mark_messages_delivered"); // <- add this line
-      supabase.rpc("unread_message_count").then(({ data, error }) => {
-        if (!cancelled && !error) setUnread(data || 0);
-      });
-    };
   const badgeText = unread > 9 ? "9+" : unread;
 
   return (
@@ -266,10 +261,10 @@ export default function Layout() {
 }
 
 const ROLE_LABEL = {
-  employer: "Employer",
   client: "Client",
+  employer: "Employer",
   freelancer: "Freelancer",
-  jobseeker: "Job seeker",
+  jobseeker: "Career Seeker",
 };
 
 function SendIcon() {

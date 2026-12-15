@@ -57,11 +57,11 @@ export default function MessageButton({ freelancerId, toEmployer = false }) {
   }
 
   const placeholder =
-    role === "employer"
-      ? "Introduce your company and describe the role you're hiring for"
-      : role === "jobseeker"
-      ? "Introduce yourself and say which role or internship you're interested in"
-      : "Describe your project, your budget and when you need it";
+  role === "employer"
+    ? "Introduce your organisation and outline the position."
+    : role === "jobseeker"
+    ? "Introduce yourself and state the position of interest."
+    : "Outline your project objectives, budget and timeline.";
 
   return (
     <form className="gfm-start" onSubmit={send}>

@@ -821,3 +821,51 @@ button:disabled,
     font-weight: 600;
   }
 }
+/* Mobile menu: Dashboard and Sign out hover and pressed states */
+.gfm-mobile-account-actions a,
+.gfm-mobile-account-actions button {
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.05s ease;
+}
+
+/* Dashboard: blue */
+.gfm-mobile-account-actions a:hover {
+  background: #EEF2FF;
+  border-color: #A5B4FC;
+  color: #1E40AF;
+  transform: none;
+}
+.gfm-mobile-account-actions a:active {
+  background: #DDE5FF;
+  border-color: #6366F1;
+  color: #1E3A8A;
+  transform: scale(0.98);
+}
+.gfm-mobile-account-actions a:focus-visible {
+  outline: 2px solid #2A43D6;
+  outline-offset: 2px;
+}
+
+/* Sign out: red */
+.gfm-mobile-account-actions .gfm-signout:hover {
+  background: #FEF3F2;
+  border-color: #FDA29B !important;
+  color: #912018 !important;
+  transform: none;
+}
+.gfm-mobile-account-actions .gfm-signout:active {
+  background: #FEE4E2;
+  border-color: #F97066 !important;
+  color: #7A1A12 !important;
+  transform: scale(0.98);
+}
+.gfm-mobile-account-actions .gfm-signout:focus-visible {
+  outline: 2px solid #B3261E;
+  outline-offset: 2px;
+}
+
+/* Desktop account dropdown: Sign out gets a red hover instead of blue */
+.gfm-account-menu .gfm-account-signout:hover {
+  background: #FEF3F2;
+  color: #912018 !important;
+}
