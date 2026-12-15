@@ -732,3 +732,34 @@ button:disabled,
 .avatar-plus-btn:hover {
   background: var(--gfm-blue-dark);
 }
+/* Header: search shrinks first, nav links never wrap */
+.gfm-header-row nav a,
+.gfm-header-row nav button {
+  white-space: nowrap;
+}
+
+.gfm-desktop-search {
+  flex: 0 1 320px;
+  min-width: 100px;
+}
+
+.gfm-desktop-search input {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 1121px) {
+  .gfm-header-row nav {
+    flex: 1 0 auto;
+  }
+  .gfm-nav-primary,
+  .gfm-nav-utility {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1121px) and (max-width: 1280px) {
+  .gfm-header-row { gap: 16px; }
+  .gfm-nav-primary { gap: 14px; }
+  .gfm-nav-utility { gap: 12px; padding-left: 14px; }
+}
