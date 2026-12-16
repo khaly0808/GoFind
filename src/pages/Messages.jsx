@@ -5,7 +5,9 @@ import { useAuth } from "../lib/AuthContext";
 import { CallButton } from "../components/CallManager";
 import Avatar from "../components/Avatar";
 import EmojiPicker from "../components/EmojiPicker";
+import "./messages.css";
 
+const ROLE_LABEL = { client: "Client", employer: "Employer", freelancer: "Freelancer", jobseeker: "Career Seeker" };
 const POLL_MS = 8000; // how often to check for new messages
 
 const clock = (iso) =>
@@ -62,16 +64,16 @@ function Thread({ id, me, other, onRead }) {
   const [sending, setSending] = useState(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
-  const [hasProfile, setHasProfile] = useState(false);
+  const [role, setRole] = useState("");
 
-  // Link the name only if this profile can be read
+  // Link the photo only if this profile can be read
   useEffect(() => {
     supabase
       .from("profiles")
       .select("role")
       .eq("id", other.other_id)
       .maybeSingle()
-      .then(({ data }) => setHasProfile(["freelancer", "jobseeker", "employer", "client"].includes(data?.role)));
+      .then(({ data }) => setRole(ROLE_LABEL[data?.role] ? data.role : ""));
   }, [other.other_id]);
 
   const load = useCallback(async () => {
@@ -152,15 +154,23 @@ function Thread({ id, me, other, onRead }) {
   return (
     <>
       <div className="gfm-head">
-        <Link to="/messages" className="gfm-back">&larr; All messages</Link>
-        <Avatar path={other.other_avatar} name={other.other_name} size={40} zoom />
-        {hasProfile ? (
-          <Link to={`/freelancers/${other.other_id}`} className="gfm-name" title="View profile">
-            <strong>{other.other_name || "GoFind member"}</strong>
+        <Link to="/messages" className="gfm-back" aria-label="All messages">&larr;</Link>
+        {role ? (
+          <Link
+            to={`/freelancers/${other.other_id}`}
+            className="gfm-photo"
+            aria-label={`View ${other.other_name || "member"}'s profile`}
+            title="View profile"
+          >
+            <Avatar path={other.other_avatar} name={other.other_name} size={44} />
           </Link>
         ) : (
-          <strong>{other.other_name || "GoFind member"}</strong>
+          <Avatar path={other.other_avatar} name={other.other_name} size={44} />
         )}
+        <div className="gfm-who">
+          <strong>{other.other_name || "GoFind member"}</strong>
+          {role && <small>{ROLE_LABEL[role]}</small>}
+        </div>
       </div>
 
       {new URLSearchParams(window.location.search).has("calltest") && (

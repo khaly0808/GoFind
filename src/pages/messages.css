@@ -1,0 +1,20 @@
+.gfm-head { gap: 14px; padding: 14px 18px; }
+.gfm-head .gfm-back { flex-shrink: 0; width: 40px; height: 40px; margin-right: -4px; align-items: center; justify-content: center; border-radius: 50%; background: var(--blue-tint); font-size: 20px; text-decoration: none; }
+.gfm-photo { display: inline-flex; flex-shrink: 0; border-radius: 50%; }
+.gfm-photo:hover { box-shadow: 0 0 0 3px var(--blue-tint); }
+.gfm-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.gfm-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; }
+.gfm-who small { color: #64748B; font-size: 0.85rem; }
+
+@media (max-width: 860px) {
+  .gfm-head { padding: 12px; }
+  .gfm-head .gfm-back { display: inline-flex; }
+  /* give the open chat the whole width and height */
+  .container:has(> .gfm--open) { padding: 0 10px; }
+  .container:has(> .gfm--open) > h1 { display: none; }
+  .section:has(.gfm--open) { padding: 10px 0; }
+  .gfm--open { margin-top: 0; }
+  .gfm--open .gfm-thread { height: calc(100dvh - 100px); }
+  .gfm--open .gfm-compose { gap: 8px; padding: 10px 12px; }
+  .gfm--open .gfm-compose textarea { min-width: 0; }
+}
