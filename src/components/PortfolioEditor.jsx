@@ -145,84 +145,72 @@ export default function PortfolioEditor({ userId, isPublic = true }) {
 
   return (
     <div className="editor">
-      <h2>Your portfolio</h2>
-     <p className="muted">
-  Show your best work.{" "}
-  {isPublic
-    ? "Everything here is public: anyone can see it on your profile, including PDFs, so add only what you are happy to share."
-    : "Only employers you apply to can see this on your profile. Files are not listed publicly, but anyone who has an exact file link can open it, so avoid uploading anything very private."}{" "}
-  You can add up to {MAX_ITEMS} items.
-</p>
+      <h2>Portfolio</h2>
+      <p className="muted">
+        {isPublic
+          ? "Everything here is public, including PDFs, so add only what you are happy to share."
+          : "Only employers you apply to see this on your profile, but anyone with an exact file link can open it, so avoid very private files."}
+      </p>
 
-      <form onSubmit={add} className="form">
-        <label>
-          Title
-          <input name="title" value={form.title} onChange={update} required minLength={2} maxLength={100} placeholder="e.g. Brand design for a bakery" />
-        </label>
-        <label>
-          Short description (optional)
-          <textarea name="description" value={form.description} onChange={update} rows={3} maxLength={600} />
-        </label>
-        <label>
-          Link to the project (optional)
-          <input name="link_url" value={form.link_url} onChange={update} maxLength={300} placeholder="https://..." />
-        </label>
-        <label>
-          Attach an image or a PDF (optional)
-          <input
-            key={fileKey}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-          />
-        </label>
-        <p className="muted" style={{ margin: 0 }}>
-          Images: JPG, PNG or WebP. PDFs: up to 5 MB.
-        </p>
-        <button className="btn" disabled={busy}>{busy ? "Adding..." : "Add to portfolio"}</button>
-        {error && <div className="notice bad">{error}</div>}
-      </form>
-
+      {items.length === 0 && <p className="db-empty">No portfolio items yet.</p>}
       <div className="grid">
         {items.map((i) => (
           <div className="card" key={i.id}>
-           {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
+            {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
             <h3>{i.title}</h3>
             {i.description && <p>{i.description}</p>}
             {i.file_path && (
-              <p>
-                <a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF →</a>
-              </p>
+              <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF</a></p>
             )}
             {i.link_url && (
-              <p>
-                <a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project →</a>
-              </p>
+              <p><a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project</a></p>
             )}
             {confirmId === i.id ? (
-  <div className="confirm" role="alert">
-    <span>
-      Delete “{i.title}”? This also removes its image or PDF and cannot be undone.
-    </span>
-    <div className="confirm-actions">
-      <button
-        className="link-btn danger"
-        onClick={() => {
-          setConfirmId(null);
-          remove(i);
-        }}
-      >
-        Yes, delete
-      </button>
-      <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
-    </div>
-  </div>
-) : (
-  <button className="link-btn" onClick={() => setConfirmId(i.id)}>Delete</button>
-)}
+              <div className="confirm" role="alert">
+                <span>Delete “{i.title}”? This also removes its image or PDF and cannot be undone.</span>
+                <div className="confirm-actions">
+                  <button className="link-btn danger" onClick={() => { setConfirmId(null); remove(i); }}>
+                    Yes, delete
+                  </button>
+                  <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <button className="link-btn" onClick={() => setConfirmId(i.id)}>Delete</button>
+            )}
           </div>
         ))}
       </div>
+
+      {error && <div className="notice bad">{error}</div>}
+
+      <details className="db-add">
+        <summary className="btn btn-outline">Add portfolio item</summary>
+        <form onSubmit={add} className="form db-fields">
+          <label>
+            Title
+            <input name="title" value={form.title} onChange={update} required minLength={2} maxLength={100} placeholder="e.g. Brand design for a bakery" />
+          </label>
+          <label>
+            Project link (optional)
+            <input name="link_url" value={form.link_url} onChange={update} maxLength={300} placeholder="https://..." />
+          </label>
+          <label className="db-wide">
+            Short description (optional)
+            <textarea name="description" value={form.description} onChange={update} rows={3} maxLength={600} />
+          </label>
+          <label className="db-wide">
+            Image or PDF (optional, PDFs up to 5 MB)
+            <input
+              key={fileKey}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+          </label>
+          <button className="btn" disabled={busy}>{busy ? "Saving..." : "Save item"}</button>
+        </form>
+      </details>
     </div>
   );
 }

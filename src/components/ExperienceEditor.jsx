@@ -2,16 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const MAX_ENTRIES = 10;
+const EMPTY = { role_title: "", company: "", start_year: "", end_year: "", description: "" };
 
 export default function ExperienceEditor({ userId, isPublic = true }) {
   const [items, setItems] = useState([]);
-  const [form, setForm] = useState({
-    role_title: "",
-    company: "",
-    start_year: "",
-    end_year: "",
-    description: "",
-  });
+  const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmId, setConfirmId] = useState(null);
@@ -55,13 +50,14 @@ export default function ExperienceEditor({ userId, isPublic = true }) {
     });
     if (error) setError(error.message);
     else {
-      setForm({ role_title: "", company: "", start_year: "", end_year: "", description: "" });
+      setForm(EMPTY);
       await load();
     }
     setBusy(false);
   };
 
   const remove = async (id) => {
+    setError("");
     const { error } = await supabase.from("experience").delete().eq("id", id);
     if (error) setError(error.message);
     else load();
@@ -69,68 +65,64 @@ export default function ExperienceEditor({ userId, isPublic = true }) {
 
   return (
     <div className="editor">
-      <h2>Your professional experience</h2>
-     <p className="muted">
-  This works as your résumé on GoFind.{" "}
-  {isPublic ? "It is public on your profile." : "Only employers you apply to can see it."}{" "}
-  You can add up to {MAX_ENTRIES} entries.
-</p>
+      <h2>Professional experience</h2>
+      <p className="muted">
+        This works as your résumé on GoFind.{" "}
+        {isPublic ? "It is public on your profile." : "Only employers you apply to can see it."}
+      </p>
 
-      <form onSubmit={add} className="form">
-        <label>
-          Role
-          <input name="role_title" value={form.role_title} onChange={update} required minLength={2} maxLength={100} placeholder="e.g. Graphic designer" />
-        </label>
-        <label>
-          Company or client
-          <input name="company" value={form.company} onChange={update} required maxLength={100} />
-        </label>
-        <label>
-          Start year
-          <input name="start_year" type="number" min="1970" max="2100" value={form.start_year} onChange={update} required placeholder="2022" />
-        </label>
-        <label>
-          End year (leave empty if you still work there)
-          <input name="end_year" type="number" min="1970" max="2100" value={form.end_year} onChange={update} placeholder="2025" />
-        </label>
-        <label>
-          What you did (optional)
-          <textarea name="description" value={form.description} onChange={update} rows={3} maxLength={600} />
-        </label>
-        <button className="btn" disabled={busy}>{busy ? "Adding..." : "Add experience"}</button>
-        {error && <div className="notice bad">{error}</div>}
-      </form>
-
-      <div className="list">
+      {items.length === 0 && <p className="db-empty">No experience added yet.</p>}
+      <div className="db-timeline">
         {items.map((x) => (
-          <div className="card" key={x.id}>
+          <div className="db-entry" key={x.id}>
             <h3>{x.role_title}</h3>
-            <p className="muted">
-              {x.company} · {x.start_year} to {x.end_year || "present"}
-            </p>
+            <p className="muted">{x.company}, {x.start_year} to {x.end_year || "present"}</p>
             {x.description && <p>{x.description}</p>}
             {confirmId === x.id ? (
-  <div className="confirm" role="alert">
-    <span>Delete this entry? This cannot be undone.</span>
-    <div className="confirm-actions">
-      <button
-        className="link-btn danger"
-        onClick={() => {
-          setConfirmId(null);
-          remove(x.id);
-        }}
-      >
-        Yes, delete
-      </button>
-      <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
-    </div>
-  </div>
-) : (
-  <button className="link-btn" onClick={() => setConfirmId(x.id)}>Delete</button>
-)}
+              <div className="confirm" role="alert">
+                <span>Delete this entry? This cannot be undone.</span>
+                <div className="confirm-actions">
+                  <button className="link-btn danger" onClick={() => { setConfirmId(null); remove(x.id); }}>
+                    Yes, delete
+                  </button>
+                  <button className="link-btn" onClick={() => setConfirmId(null)}>Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <button className="link-btn" onClick={() => setConfirmId(x.id)}>Delete</button>
+            )}
           </div>
         ))}
       </div>
+
+      {error && <div className="notice bad">{error}</div>}
+
+      <details className="db-add">
+        <summary className="btn btn-outline">Add experience</summary>
+        <form onSubmit={add} className="form db-fields">
+          <label>
+            Role
+            <input name="role_title" value={form.role_title} onChange={update} required minLength={2} maxLength={100} placeholder="e.g. Graphic designer" />
+          </label>
+          <label>
+            Company or client
+            <input name="company" value={form.company} onChange={update} required maxLength={100} />
+          </label>
+          <label>
+            Start year
+            <input name="start_year" type="number" min="1970" max="2100" value={form.start_year} onChange={update} required placeholder="2022" />
+          </label>
+          <label>
+            End year (blank if current)
+            <input name="end_year" type="number" min="1970" max="2100" value={form.end_year} onChange={update} placeholder="2025" />
+          </label>
+          <label className="db-wide">
+            What you did (optional)
+            <textarea name="description" value={form.description} onChange={update} rows={3} maxLength={600} />
+          </label>
+          <button className="btn" disabled={busy}>{busy ? "Saving..." : "Save experience"}</button>
+        </form>
+      </details>
     </div>
   );
 }

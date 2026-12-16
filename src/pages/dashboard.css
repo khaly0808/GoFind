@@ -1,0 +1,38 @@
+.db { padding-top: 32px; }
+.db .container { max-width: 880px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.db-card { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+.db-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.db-card .editor { margin-top: 0; }
+
+/* header: details on the left in code order, photo shown first */
+.db-header { border-top: 6px solid var(--blue); display: flex; flex-direction: column; gap: 16px; }
+.db-header > :last-child { order: -1; }
+.db-header h1 { font-size: 1.8rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.db-header p { margin: 0; }
+.db-headline { font-size: 1.1rem; color: var(--ink); }
+.db-header .avatar-row { margin: 0; }
+
+.db-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.db-title h2 { margin: 0; }
+
+.db-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.db-fields .db-wide { grid-column: 1 / -1; }
+.db-fields > .btn { grid-column: 1 / -1; justify-self: start; }
+.db-checks { display: flex; flex-wrap: wrap; gap: 8px 20px; border: 0; padding: 0; margin: 0; }
+.db-checks legend { font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+
+@media (max-width: 640px) {
+  .db-card { padding: 20px 16px; }
+  .db-fields { grid-template-columns: minmax(0, 1fr); }
+  .db-fields > .btn { justify-self: stretch; }
+}
+
+/* experience and portfolio */
+.db-card .editor .form { max-width: none; margin-bottom: 0; }
+.db-empty { padding: 16px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+.db-timeline { margin-top: 16px; }
+.db-entry { border-left: 2px solid var(--blue-tint); padding: 0 0 20px 18px; overflow-wrap: anywhere; }
+.db-entry h3, .db-entry p { margin: 0 0 4px; }
+.db-add { margin-top: 16px; }
+.db-add summary { list-style: none; }
+.db-add summary::-webkit-details-marker { display: none; }

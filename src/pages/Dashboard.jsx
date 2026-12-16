@@ -8,29 +8,58 @@ import PortfolioEditor from "../components/PortfolioEditor";
 import ApplicantActions from "../components/ApplicantActions";
 import ExperienceEditor from "../components/ExperienceEditor";
 import { CATEGORIES } from "../data/categories";
+import "./dashboard.css";
 
 const LOOKING_FOR = [
-  { value: "full_time", label: "Full-time" },
-  { value: "part_time", label: "Part-time" },
   { value: "contract", label: "Contract" },
+  { value: "full_time", label: "Full-time" },
   { value: "internship", label: "Internship" },
+  { value: "part_time", label: "Part-time" },
 ];
+
+const ROLE_LABEL = {
+  client: "Client",
+  employer: "Employer",
+  freelancer: "Freelancer",
+  jobseeker: "Career Seeker",
+};
 
 export default function Dashboard() {
   const { session, profile } = useAuth();
   const [params] = useSearchParams();
   if (!profile) return <p className="container section">Loading...</p>;
 
+  const isMember = profile.role !== "employer" && profile.role !== "client";
+
   return (
-    <section className="section">
+    <section className="section db">
       <div className="container">
-        <h1>Welcome, {profile.full_name || "there"}</h1>
-        <AvatarUploader />
+        <header className="db-card db-header">
+          <div>
+            <h1>{profile.full_name || "Welcome"}</h1>
+            <p className="db-headline">
+              {(isMember && profile.headline) || ROLE_LABEL[profile.role]}
+            </p>
+            {isMember && (
+              <p className="muted">
+                {[ROLE_LABEL[profile.role], profile.country].filter(Boolean).join(", ")}
+              </p>
+            )}
+            {isMember && (
+              <Link to={`/freelancers/${session.user.id}`}>
+                {profile.role === "jobseeker" ? "Preview your profile" : "View your public profile"}
+              </Link>
+            )}
+          </div>
+          <AvatarUploader />
+        </header>
+
         {params.get("posted") && (
           <div className="notice ok">
             Submitted. Your opportunity will appear on the site once the agency approves it.
           </div>
         )}
+
         {profile.role === "employer" ? (
           <EmployerView userId={session.user.id} />
         ) : profile.role === "client" ? (
@@ -50,16 +79,14 @@ export default function Dashboard() {
 
 function ClientView() {
   return (
-    <>
+    <div className="db-card">
       <h2>Hire a freelancer</h2>
-      <p className="muted">
-        Browse skilled freelancers, see their experience and portfolio, and
-        find the right person for your project. Open a profile and choose Message to get in touch.
-      </p>
       <p>
-        <Link className="btn" to="/freelancers">Browse freelancers</Link>
+        Browse skilled freelancers, review their experience and portfolio, then
+        choose Message on a profile to get in touch.
       </p>
-    </>
+      <Link className="btn" to="/freelancers">Browse freelancers</Link>
+    </div>
   );
 }
 
@@ -156,9 +183,11 @@ function EmployerView({ userId }) {
     setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
 
   return (
-    <>
-      <p><Link className="btn" to="/post-job">Post an opportunity</Link></p>
-      <h2>Your opportunities</h2>
+    <div className="db-card">
+      <div className="db-title">
+        <h2>Your opportunities</h2>
+        <Link className="btn" to="/post-job">Post an opportunity</Link>
+      </div>
       {jobs.length === 0 && <p className="muted">You have not posted anything yet.</p>}
       <div className="list">
         {jobs.map((j) => {
@@ -167,7 +196,7 @@ function EmployerView({ userId }) {
             <div className="card" key={j.id}>
               <h3>{j.title}</h3>
               <p className="muted">
-                {j.status === "pending" ? "Pending approval" : j.status === "approved" ? "Live" : "Closed"} ·{" "}
+                {j.status === "pending" ? "Pending approval" : j.status === "approved" ? "Live" : "Closed"},{" "}
                 {mine.length} {mine.length === 1 ? "applicant" : "applicants"}
               </p>
               {mine.map((a) => (
@@ -177,7 +206,7 @@ function EmployerView({ userId }) {
           );
         })}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -246,86 +275,87 @@ function MemberView({ profile, userId, isSeeker }) {
 
   return (
     <>
-      <h2>Your profile</h2>
-      <p className="muted">
-        {isSeeker
-          ? "Only employers you apply to can see your profile. It is not listed publicly."
-          : "Your profile is public so clients and employers can find you."}
-      </p>
-      <form onSubmit={save} className="form">
-        {isSeeker ? (
-          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={{ fontWeight: 600, color: "var(--ink)", marginBottom: 8 }}>
-              I am looking for
-            </legend>
-            {LOOKING_FOR.map((o) => (
-              <label className="check" key={o.value}>
-                <input
-                  type="checkbox"
-                  checked={form.looking_for.includes(o.value)}
-                  onChange={() => toggleLooking(o.value)}
-                />
-                {o.label}
-              </label>
-            ))}
-          </fieldset>
-        ) : (
-          <label>
-            Your main category
-            <select name="category" value={form.category} onChange={update} required>
-              <option value="">Choose a category</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+      <div className="db-card">
+        <h2>Profile</h2>
+        <p className="muted">
+          {isSeeker
+            ? "Only employers you apply to can see your profile. It is not listed publicly."
+            : "Your profile is public so clients and employers can find you."}
+        </p>
+        <form onSubmit={save} className="form db-fields">
+          {isSeeker ? (
+            <fieldset className="db-wide db-checks">
+              <legend>I am looking for</legend>
+              {LOOKING_FOR.map((o) => (
+                <label className="check" key={o.value}>
+                  <input
+                    type="checkbox"
+                    checked={form.looking_for.includes(o.value)}
+                    onChange={() => toggleLooking(o.value)}
+                  />
+                  {o.label}
+                </label>
               ))}
-            </select>
+            </fieldset>
+          ) : (
+            <label className="db-wide">
+              Main category
+              <select name="category" value={form.category} onChange={update} required>
+                <option value="">Choose a category</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Headline
+            <input
+              name="headline"
+              value={form.headline}
+              onChange={update}
+              maxLength={120}
+              required={!isSeeker}
+              placeholder={isSeeker ? "e.g. Marketing graduate seeking an internship" : "e.g. Project proposal writer"}
+            />
           </label>
-        )}
-        <label>
-          Headline
-          <input
-            name="headline"
-            value={form.headline}
-            onChange={update}
-            maxLength={120}
-            required={!isSeeker}
-            placeholder={isSeeker ? "e.g. Marketing graduate seeking an internship" : "e.g. Project proposal writer"}
-          />
-        </label>
-        <label>
-          Skills (comma separated)
-          <input name="skills" value={form.skills} onChange={update} placeholder="Research, Excel, Communication" />
-        </label>
-        <label>
-          Country
-          <input name="country" value={form.country} onChange={update} maxLength={60} />
-        </label>
-        <label>
-          About you
-          <textarea name="bio" value={form.bio} onChange={update} rows={5} maxLength={1500} />
-        </label>
-        <button className="btn">Save profile</button>
-        {saved && <div className="notice ok">Saved.</div>}
-        {error && <div className="notice bad" style={{ whiteSpace: "pre-line" }}>{error}</div>}
-      </form>
+          <label>
+            Country
+            <input name="country" value={form.country} onChange={update} maxLength={60} />
+          </label>
+          <label className="db-wide">
+            Skills (separate with commas)
+            <input name="skills" value={form.skills} onChange={update} placeholder="Research, Excel, Communication" />
+          </label>
+          <label className="db-wide">
+            About you
+            <textarea name="bio" value={form.bio} onChange={update} rows={5} maxLength={1500} />
+          </label>
+          <button className="btn">Save profile</button>
+          {saved && <div className="notice ok db-wide">Profile saved.</div>}
+          {error && <div className="notice bad db-wide" style={{ whiteSpace: "pre-line" }}>{error}</div>}
+        </form>
+      </div>
 
-      <p style={{ marginTop: 24 }}>
-        <Link to={`/freelancers/${userId}`}>
-          {isSeeker ? "Preview your profile (only you and employers you apply to can see it) →" : "See how your public profile looks →"}
-        </Link>
-      </p>
-      <ExperienceEditor userId={userId} isPublic={!isSeeker} />
-      <PortfolioEditor userId={userId} isPublic={!isSeeker} />
+      <div className="db-card">
+        <ExperienceEditor userId={userId} isPublic={!isSeeker} />
+      </div>
+      <div className="db-card">
+        <PortfolioEditor userId={userId} isPublic={!isSeeker} />
+      </div>
 
-      <h2 style={{ marginTop: 40 }}>Your applications</h2>
-      {apps.length === 0 && <p className="muted">You have not applied to anything yet. <Link to="/jobs">Browse opportunities</Link>.</p>}
-      <div className="list">
-        {apps.map((a) => (
-          <div className="card" key={a.id}>
-            <h3>{a.jobs?.title}</h3>
-            <p className="muted">{a.jobs?.company_name}</p>
-            <p>Status: <strong>{a.status === "accepted" ? "Accepted" : a.status === "declined" ? "Not selected" : "Waiting for the employer"}</strong></p>
-          </div>
-        ))}
+      <div className="db-card">
+        <h2>Your applications</h2>
+        {apps.length === 0 && <p className="muted">You have not applied to anything yet. <Link to="/jobs">Browse opportunities</Link>.</p>}
+        <div className="list">
+          {apps.map((a) => (
+            <div className="card" key={a.id}>
+              <h3>{a.jobs?.title}</h3>
+              <p className="muted">{a.jobs?.company_name}</p>
+              <p>Status: <strong>{a.status === "accepted" ? "Accepted" : a.status === "declined" ? "Not selected" : "Waiting for the employer"}</strong></p>
+            </div>
+          ))}
+        </div>
       </div>
     </>
   );
@@ -336,8 +366,8 @@ function ReferralBox({ code }) {
   if (!code) return null;
   const link = `${window.location.origin}/signup?ref=${code}`;
   return (
-    <div className="card" style={{ marginTop: 40 }}>
-      <h3>Refer a friend</h3>
+    <div className="db-card">
+      <h2>Refer a friend</h2>
       <p className="muted">Share this link. People who sign up through it are linked to you.</p>
       <code>{link}</code>{" "}
       <button
