@@ -1,0 +1,79 @@
+src/components/AvatarUploader.jsx:57:        .from("profiles")
+src/components/AvatarUploader.jsx-58-        .update({ avatar_path: newPath })
+src/components/AvatarUploader.jsx-59-        .eq("id", userId);
+src/components/AvatarUploader.jsx-60-      if (dbErr) {
+--
+src/components/AvatarUploader.jsx:77:      .from("profiles")
+src/components/AvatarUploader.jsx-78-      .update({ avatar_path: null })
+src/components/AvatarUploader.jsx-79-      .eq("id", userId);
+src/components/AvatarUploader.jsx-80-    if (dbErr) {
+--
+src/data/services.js:20:    text: "Clients browse freelancer profiles across many categories and find the right person for their project.",
+src/data/services.js-21-  },
+src/data/services.js-22-  {
+src/data/services.js-23-    title: "Post an opportunity",
+--
+src/lib/AuthContext.jsx:31:      .from("profiles")
+src/lib/AuthContext.jsx-32-      .select("*")
+src/lib/AuthContext.jsx-33-      .eq("id", userId)
+src/lib/AuthContext.jsx-34-      .single();
+--
+src/pages/About.jsx:33:              Clients look through freelancer profiles and find the right
+src/pages/About.jsx-34-              person for the work they need done.
+src/pages/About.jsx-35-            </p>
+src/pages/About.jsx-36-          </div>
+--
+src/pages/About.jsx:83:            <p>Clear profiles, clear listings, and a straightforward way to apply.</p>
+src/pages/About.jsx-84-          </div>
+src/pages/About.jsx-85-        </div>
+src/pages/About.jsx-86-
+--
+src/pages/Dashboard.jsx:105:  const p = a.profiles || {};
+src/pages/Dashboard.jsx-106-  const status = STATUS_LABEL[a.status] ? a.status : "pending";
+src/pages/Dashboard.jsx-107-  const skills = p.skills || [];
+src/pages/Dashboard.jsx-108-  const contact = (a.contact || "").trim();
+--
+src/pages/Dashboard.jsx:177:          .select("id,status,job_id,freelancer_id,message,contact,created_at,profiles(full_name,headline,skills,country,avatar_path)")
+src/pages/Dashboard.jsx-178-          .in("job_id", j.map((x) => x.id))
+src/pages/Dashboard.jsx-179-          .order("created_at", { ascending: false });
+src/pages/Dashboard.jsx-180-        setApps(a || []);
+--
+src/pages/Dashboard.jsx:271:    const { error } = await supabase.from("profiles").update(payload).eq("id", userId);
+src/pages/Dashboard.jsx-272-    if (error) setError(error.message);
+src/pages/Dashboard.jsx-273-    else {
+src/pages/Dashboard.jsx-274-      setSaved(true);
+--
+src/pages/FreelancerProfile.jsx:20:  .from("profiles")
+src/pages/FreelancerProfile.jsx-21-  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website")
+src/pages/FreelancerProfile.jsx-22-  .eq("id", id)
+src/pages/FreelancerProfile.jsx-23-  .in("role", ["freelancer", "jobseeker", "employer", "client"])
+--
+src/pages/Freelancers.jsx:31:      .from("profiles")
+src/pages/Freelancers.jsx-32-      .select("id,full_name,headline,skills,country,avatar_path,category")
+src/pages/Freelancers.jsx-33-      .eq("role", "freelancer")
+src/pages/Freelancers.jsx-34-      .not("headline", "is", null)
+--
+src/pages/Jobs.jsx:46:          .from("profiles")
+src/pages/Jobs.jsx-47-          .select("id,full_name,headline,skills,country,avatar_path,category")
+src/pages/Jobs.jsx-48-          .eq("role", "freelancer")
+src/pages/Jobs.jsx-49-          .not("headline", "is", null)
+--
+src/pages/Messages.jsx:70:      .from("profiles")
+src/pages/Messages.jsx-71-      .select("role")
+src/pages/Messages.jsx-72-      .eq("id", other.other_id)
+src/pages/Messages.jsx-73-      .maybeSingle()
+--
+src/pages/Privacy.jsx:208:            <li>Job posts and freelancer profiles are public. Applications go to the employer you apply to. Messages and call recordings can be reviewed by our administrators.</li>
+src/pages/Privacy.jsx-209-            <li>We don’t sell your information and we don’t run advertising trackers.</li>
+src/pages/Privacy.jsx-210-            <li>You can edit your profile any time, and you can ask us to delete your information.</li>
+src/pages/Privacy.jsx-211-          </ul>
+--
+src/pages/Terms.jsx:56:        <li>Job seeker profiles are visible only to the employers you apply to.</li>
+src/pages/Terms.jsx-57-      </ul>
+src/pages/Terms.jsx-58-    ),
+src/pages/Terms.jsx-59-  },
+--
+src/pages/Terms.jsx:65:        <li>Post fake, misleading or fraudulent listings or profiles.</li>
+src/pages/Terms.jsx-66-        <li>Harass or discriminate against anyone, or share illegal content.</li>
+src/pages/Terms.jsx-67-        <li>Spam, scrape the site, or try to break or misuse it.</li>
+src/pages/Terms.jsx-68-      </ul>

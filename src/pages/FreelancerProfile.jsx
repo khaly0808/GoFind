@@ -75,7 +75,12 @@ const { data: p } = await supabase
             )}
           </div>
         </header>
-
+{isCompany && !p.bio && (
+  <div className="db-card">
+    <h2>About</h2>
+    <p className="db-empty">No description added yet.</p>
+  </div>
+)}
         {(p.bio || p.skills?.length > 0) && (
           <div className="db-card">
             <h2>About</h2>
