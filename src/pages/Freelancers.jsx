@@ -3,33 +3,26 @@ import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Avatar from "../components/Avatar";
 import { CATEGORIES, CATEGORY_LABEL } from "../data/categories";
+import "./freelancers.css";
+
+const SORTED = [...CATEGORIES].sort((a, b) => a.label.localeCompare(b.label));
 
 export default function Freelancers() {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Both the category and the search text live in the page address, for
-  // example /freelancers?category=design-creative&q=react, so results can
-  // be linked to and bookmarked.
+  // Category and search text live in the page address, so results can be bookmarked.
   const [params, setParams] = useSearchParams();
   const rawCat = params.get("category") || "";
   const cat = Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, rawCat) ? rawCat : "";
   const q = params.get("q") || "";
 
-  const setCat = (value) =>
+  const setParam = (key, value) =>
     setParams((prev) => {
       const next = new URLSearchParams(prev);
-      if (value) next.set("category", value);
-      else next.delete("category");
-      return next;
-    }, { replace: true });
-
-  const setQ = (value) =>
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (value) next.set("q", value);
-      else next.delete("q");
+      if (value) next.set(key, value);
+      else next.delete(key);
       return next;
     }, { replace: true });
 
@@ -47,7 +40,6 @@ export default function Freelancers() {
       });
   }, []);
 
-  // How many freelancers are in each category
   const counts = {};
   people.forEach((p) => {
     if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
@@ -62,7 +54,6 @@ export default function Freelancers() {
         .includes(q.toLowerCase()),
   );
 
-  const filtering = Boolean(cat || q.trim());
   const clearFilters = () =>
     setParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -71,6 +62,8 @@ export default function Freelancers() {
       return next;
     }, { replace: true });
 
+  const chips = [{ value: "", label: "All" }, ...SORTED];
+
   return (
     <section className="section">
       <div className="container">
@@ -78,41 +71,33 @@ export default function Freelancers() {
         <p className="lead">Browse skilled professionals across many fields.</p>
 
         <div className="filters" role="group" aria-label="Filter by category">
-          <button
-            type="button"
-            className={"chip" + (cat === "" ? " chip-on" : "")}
-            aria-pressed={cat === ""}
-            onClick={() => setCat("")}
-          >
-            All
-            {!loading && <span className="chip-count">{people.length}</span>}
-          </button>
-          {CATEGORIES.map((c) => (
+          {chips.map((c) => (
             <button
               type="button"
               key={c.value}
               className={"chip" + (cat === c.value ? " chip-on" : "")}
               aria-pressed={cat === c.value}
-              onClick={() => setCat(c.value)}
+              onClick={() => setParam("category", c.value)}
             >
               {c.label}
-              {!loading && <span className="chip-count">{counts[c.value] || 0}</span>}
+              {!loading && <span className="chip-count">{c.value ? counts[c.value] || 0 : people.length}</span>}
             </button>
           ))}
         </div>
 
         <input
           className="search"
+          aria-label="Search freelancers"
           placeholder="Search by name, skill or country"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => setParam("q", e.target.value)}
         />
         {error && <div className="notice bad">{error}</div>}
         {loading ? (
           <p>Loading...</p>
         ) : shown.length === 0 ? (
           <div className="muted">
-            {filtering ? (
+            {cat || q.trim() ? (
               <>
                 <p>
                   No freelancers match
@@ -133,27 +118,27 @@ export default function Freelancers() {
               Showing {shown.length} {shown.length === 1 ? "freelancer" : "freelancers"}
               {cat ? ` in ${CATEGORY_LABEL[cat]}` : ""}
             </p>
-            <div className="grid">
+            <div className="grid fl-grid">
               {shown.map((p) => (
-                <div className="card" key={p.id}>
+                <article className="card fl-card" key={p.id}>
                   <div className="card-head">
-                    <Avatar path={p.avatar_path} name={p.full_name} size={52} />
-                    <h3>
-                      <Link to={`/freelancers/${p.id}`}>{p.full_name || "Freelancer"}</Link>
-                    </h3>
+                    <Avatar path={p.avatar_path} name={p.full_name} size={56} />
+                    <div>
+                      <h3>{p.full_name || "Freelancer"}</h3>
+                      {p.country && <span className="muted">{p.country}</span>}
+                    </div>
                   </div>
-                  {p.category && (
-                    <p style={{ margin: "0 0 8px" }}>
-                      <span className="skill">{CATEGORY_LABEL[p.category]}</span>
-                    </p>
-                  )}
-                  <p>{p.headline}</p>
-                  {p.country && <p className="muted">{p.country}</p>}
+                  <p className="fl-headline">{p.headline}</p>
+                  {p.category && <p className="muted">{CATEGORY_LABEL[p.category]}</p>}
                   {p.skills?.length > 0 && (
-                    <p className="muted">{p.skills.join(" · ")}</p>
+                    <div>
+                      {p.skills.slice(0, 5).map((s, i) => (
+                        <span className="skill" key={i}>{s}</span>
+                      ))}
+                    </div>
                   )}
-                  <Link to={`/freelancers/${p.id}`}>View profile and work →</Link>
-                </div>
+                  <Link className="btn btn-outline fl-link" to={`/freelancers/${p.id}`}>View profile</Link>
+                </article>
               ))}
             </div>
           </>

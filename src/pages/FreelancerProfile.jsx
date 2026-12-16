@@ -6,6 +6,8 @@ import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
 import Avatar from "../components/Avatar";
 import { CATEGORY_LABEL } from "../data/categories";
+import "./dashboard.css";
+import "./profile.css";
 const LOOKING_LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 
 export default function FreelancerProfile() {
@@ -16,7 +18,7 @@ export default function FreelancerProfile() {
     (async () => {
 const { data: p } = await supabase
   .from("profiles")
-  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for")
+  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role")
   .eq("id", id)
   .in("role", ["freelancer", "jobseeker"])
   .maybeSingle();
@@ -41,57 +43,58 @@ const { data: p } = await supabase
     );
 
   const { p, portfolio, experience } = state;
+  const isSeeker = p.role === "jobseeker";
+  const fallbackName = isSeeker ? "Career Seeker" : "Freelancer";
 
   return (
-    <section className="section">
-      <div className="container narrow">
-        <p><Link to="/freelancers">← All freelancers</Link></p>
+    <section className="section db">
+      <div className="container">
+        {!isSeeker && <Link to="/freelancers">Back to all freelancers</Link>}
 
-        <div className="profile-top">
-          <Avatar path={p.avatar_path} name={p.full_name} size={104} />
-          <div>
-            <h1>{p.full_name || "Freelancer"}</h1>
-            {p.headline && <p className="lead" style={{ margin: "4px 0" }}>{p.headline}</p>}
-            {p.category && <p style={{ margin: "8px 0 0" }}><span className="skill">{CATEGORY_LABEL[p.category] || p.category}</span></p>}
+        <header className="db-card pf-header">
+          <Avatar path={p.avatar_path} name={p.full_name} size={112} />
+          <div className="pf-who">
+            <h1>{p.full_name || fallbackName}</h1>
+            {p.headline && <p className="pf-headline">{p.headline}</p>}
+            <p className="muted">
+              {[CATEGORY_LABEL[p.category], p.country].filter(Boolean).join(", ")}
+            </p>
             {p.looking_for?.length > 0 && (
-  <p className="muted" style={{ margin: "8px 0 0" }}>
-    Looking for: {p.looking_for.map((v) => LOOKING_LABEL[v]).join(", ")}
-  </p>
-)}
+              <p className="muted">Looking for: {p.looking_for.map((v) => LOOKING_LABEL[v]).join(", ")}</p>
+            )}
+            <div className="pf-action">
+              <MessageButton freelancerId={p.id} />
+            </div>
           </div>
-        </div>
-<div style={{ margin: "16px 0" }}>
-  <MessageButton freelancerId={p.id} />
-</div>
+        </header>
 
-        {p.skills?.length > 0 && (
-          <p>{p.skills.map((s) => <span className="skill" key={s}>{s}</span>)}</p>
-        )}
-
-        {p.bio && (
-          <>
+        {(p.bio || p.skills?.length > 0) && (
+          <div className="db-card">
             <h2>About</h2>
-            <p style={{ whiteSpace: "pre-wrap" }}>{p.bio}</p>
-          </>
+            {p.bio && <p className="pf-bio">{p.bio}</p>}
+            {p.skills?.length > 0 && (
+              <div>{p.skills.map((s, i) => <span className="skill" key={i}>{s}</span>)}</div>
+            )}
+          </div>
         )}
 
         {experience.length > 0 && (
-          <>
+          <div className="db-card">
             <h2>Professional experience</h2>
-            <div className="timeline">
+            <div className="db-timeline">
               {experience.map((x) => (
-                <div className="card" key={x.id}>
+                <div className="db-entry" key={x.id}>
                   <h3>{x.role_title}</h3>
-                  <p className="muted">{x.company} · {x.start_year} to {x.end_year || "present"}</p>
+                  <p className="muted">{x.company}, {x.start_year} to {x.end_year || "present"}</p>
                   {x.description && <p>{x.description}</p>}
                 </div>
               ))}
             </div>
-          </>
+          </div>
         )}
 
         {portfolio.length > 0 && (
-          <>
+          <div className="db-card">
             <h2>Portfolio</h2>
             <div className="grid">
               {portfolio.map((i) => (
@@ -99,18 +102,16 @@ const { data: p } = await supabase
                   {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
                   <h3>{i.title}</h3>
                   {i.description && <p>{i.description}</p>}
-                  {i.file_path && <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF →</a></p>}
-                  {i.link_url && (
-                    <p><a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project →</a></p>
-                  )}
+                  {i.file_path && <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF</a></p>}
+                  {i.link_url && <p><a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project</a></p>}
                 </div>
               ))}
             </div>
-          </>
+          </div>
         )}
 
         {experience.length === 0 && portfolio.length === 0 && (
-          <p className="muted">This freelancer has not added experience or portfolio items yet.</p>
+          <p className="db-empty">No experience or portfolio items added yet.</p>
         )}
       </div>
     </section>

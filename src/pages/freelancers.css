@@ -1,0 +1,6 @@
+.fl-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.fl-card { display: flex; flex-direction: column; gap: 10px; border-radius: 16px; overflow-wrap: anywhere; }
+.fl-card p { margin: 0; }
+.fl-card .card-head > div { min-width: 0; }
+.fl-headline { color: var(--ink); font-weight: 600; }
+.fl-link { margin-top: auto; align-self: stretch; text-align: center; }
