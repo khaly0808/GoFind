@@ -27,12 +27,9 @@ export function AuthProvider({ children }) {
 
   const loadProfile = useCallback(async () => {
     if (!userId) return;
-    const { data } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", userId)
-      .single();
-    setProfile(data);
+    // Your own full row, including private fields, comes from a database function
+    const { data } = await supabase.rpc("my_profile");
+    setProfile(data?.id ? data : null);
     setLoading(false);
   }, [userId]);
 

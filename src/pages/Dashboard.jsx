@@ -8,6 +8,7 @@ import PortfolioEditor from "../components/PortfolioEditor";
 import ApplicantActions from "../components/ApplicantActions";
 import ExperienceEditor from "../components/ExperienceEditor";
 import { CATEGORIES } from "../data/categories";
+import CompanyProfile from "../components/CompanyProfile";
 import "./dashboard.css";
 
 const LOOKING_FOR = [
@@ -59,6 +60,8 @@ export default function Dashboard() {
             Submitted. Your opportunity will appear on the site once the agency approves it.
           </div>
         )}
+
+        {!isMember && <CompanyProfile profile={profile} userId={session.user.id} />}
 
         {profile.role === "employer" ? (
           <EmployerView userId={session.user.id} />

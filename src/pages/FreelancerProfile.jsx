@@ -18,9 +18,9 @@ export default function FreelancerProfile() {
     (async () => {
 const { data: p } = await supabase
   .from("profiles")
-  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role")
+  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website")
   .eq("id", id)
-  .in("role", ["freelancer", "jobseeker"])
+  .in("role", ["freelancer", "jobseeker", "employer", "client"])
   .maybeSingle();
       if (!p) {
         setState({ loading: false, p: null });
@@ -44,27 +44,35 @@ const { data: p } = await supabase
 
   const { p, portfolio, experience } = state;
   const isSeeker = p.role === "jobseeker";
-  const fallbackName = isSeeker ? "Career Seeker" : "Freelancer";
+  const isCompany = p.role === "employer" || p.role === "client";
+  const fallbackName = isSeeker ? "Career Seeker" : p.role === "employer" ? "Employer" : p.role === "client" ? "Client" : "Freelancer";
+  const name = (isCompany && p.company_name) || p.full_name || fallbackName;
 
   return (
     <section className="section db">
       <div className="container">
-        {!isSeeker && <Link to="/freelancers">Back to all freelancers</Link>}
+        {!isSeeker && !isCompany && <Link to="/freelancers">Back to all freelancers</Link>}
 
         <header className="db-card pf-header">
-          <Avatar path={p.avatar_path} name={p.full_name} size={112} zoom />
+          <Avatar path={p.avatar_path} name={name} size={112} zoom />
           <div className="pf-who">
-            <h1>{p.full_name || fallbackName}</h1>
-            {p.headline && <p className="pf-headline">{p.headline}</p>}
+            <h1>{name}</h1>
+            {(isCompany ? p.industry : p.headline) && <p className="pf-headline">{isCompany ? p.industry : p.headline}</p>}
             <p className="muted">
-              {[CATEGORY_LABEL[p.category], p.country].filter(Boolean).join(", ")}
+              {[isCompany ? fallbackName : CATEGORY_LABEL[p.category], p.country].filter(Boolean).join(", ")}
             </p>
             {p.looking_for?.length > 0 && (
               <p className="muted">Looking for: {p.looking_for.map((v) => LOOKING_LABEL[v]).join(", ")}</p>
             )}
-            <div className="pf-action">
-              <MessageButton freelancerId={p.id} />
-            </div>
+            {isCompany ? (
+              p.website && /^https?:\/\//i.test(p.website) && (
+                <p><a href={p.website} target="_blank" rel="noopener noreferrer nofollow">Visit website</a></p>
+              )
+            ) : (
+              <div className="pf-action">
+                <MessageButton freelancerId={p.id} />
+              </div>
+            )}
           </div>
         </header>
 
@@ -110,7 +118,7 @@ const { data: p } = await supabase
           </div>
         )}
 
-        {experience.length === 0 && portfolio.length === 0 && (
+        {!isCompany && experience.length === 0 && portfolio.length === 0 && (
           <p className="db-empty">No experience or portfolio items added yet.</p>
         )}
       </div>

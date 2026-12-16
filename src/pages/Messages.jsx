@@ -64,14 +64,14 @@ function Thread({ id, me, other, onRead }) {
   const inputRef = useRef(null);
   const [hasProfile, setHasProfile] = useState(false);
 
-  // Only freelancers and career seekers have a profile page for now
+  // Link the name only if this profile can be read
   useEffect(() => {
     supabase
       .from("profiles")
       .select("role")
       .eq("id", other.other_id)
       .maybeSingle()
-      .then(({ data }) => setHasProfile(["freelancer", "jobseeker"].includes(data?.role)));
+      .then(({ data }) => setHasProfile(["freelancer", "jobseeker", "employer", "client"].includes(data?.role)));
   }, [other.other_id]);
 
   const load = useCallback(async () => {
