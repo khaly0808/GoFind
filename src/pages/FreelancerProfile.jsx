@@ -57,6 +57,9 @@ const { data: p } = await supabase
           <Avatar path={p.avatar_path} name={name} size={112} zoom />
           <div className="pf-who">
             <h1>{name}</h1>
+            {isCompany && p.company_name && p.full_name && (
+  <p className="pf-headline"><strong>{p.full_name}</strong></p>
+)}
             {(isCompany ? p.industry : p.headline) && <p className="pf-headline">{isCompany ? p.industry : p.headline}</p>}
             <p className="muted">
               {[isCompany ? fallbackName : CATEGORY_LABEL[p.category], p.country].filter(Boolean).join(", ")}
