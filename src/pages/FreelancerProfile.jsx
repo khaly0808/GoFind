@@ -52,7 +52,7 @@ const { data: p } = await supabase
         {!isSeeker && <Link to="/freelancers">Back to all freelancers</Link>}
 
         <header className="db-card pf-header">
-          <Avatar path={p.avatar_path} name={p.full_name} size={112} />
+          <Avatar path={p.avatar_path} name={p.full_name} size={112} zoom />
           <div className="pf-who">
             <h1>{p.full_name || fallbackName}</h1>
             {p.headline && <p className="pf-headline">{p.headline}</p>}

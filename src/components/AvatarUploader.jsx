@@ -90,7 +90,7 @@ export default function AvatarUploader() {
   return (
     <div className="avatar-row">
       <div className="avatar-photo-wrap">
-        <Avatar path={profile.avatar_path} name={profile.full_name} size={96} />
+        <Avatar path={profile.avatar_path} name={profile.full_name} size={96} zoom />
         <label
           className="avatar-plus-btn"
           aria-label={profile.avatar_path ? "Change photo" : "Upload a photo"}

@@ -1,0 +1,5 @@
+.av-zoom { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.av-zoom .zoom-btn { width: 100%; height: 100%; border-radius: 50%; cursor: pointer; }
+.av-zoom .zoom-btn .avatar { width: 100%; height: 100%; margin: 0; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.gfm-name { text-decoration: none; }
+.gfm-name:hover strong { color: var(--blue); text-decoration: underline; }

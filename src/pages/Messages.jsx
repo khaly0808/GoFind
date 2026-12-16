@@ -62,6 +62,17 @@ function Thread({ id, me, other, onRead }) {
   const [sending, setSending] = useState(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
+  const [hasProfile, setHasProfile] = useState(false);
+
+  // Only freelancers and career seekers have a profile page for now
+  useEffect(() => {
+    supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", other.other_id)
+      .maybeSingle()
+      .then(({ data }) => setHasProfile(["freelancer", "jobseeker"].includes(data?.role)));
+  }, [other.other_id]);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -142,8 +153,14 @@ function Thread({ id, me, other, onRead }) {
     <>
       <div className="gfm-head">
         <Link to="/messages" className="gfm-back">&larr; All messages</Link>
-        <Avatar path={other.other_avatar} name={other.other_name} size={40} />
-        <strong>{other.other_name || "GoFind member"}</strong>
+        <Avatar path={other.other_avatar} name={other.other_name} size={40} zoom />
+        {hasProfile ? (
+          <Link to={`/freelancers/${other.other_id}`} className="gfm-name" title="View profile">
+            <strong>{other.other_name || "GoFind member"}</strong>
+          </Link>
+        ) : (
+          <strong>{other.other_name || "GoFind member"}</strong>
+        )}
       </div>
 
       {new URLSearchParams(window.location.search).has("calltest") && (

@@ -1,4 +1,6 @@
 import { supabase } from "../lib/supabase";
+import ZoomImage from "./ZoomImage";
+import "./avatar.css";
 
 export function avatarUrl(path) {
   return path
@@ -14,9 +16,16 @@ function initials(name = "") {
   return (first + last).toUpperCase();
 }
 
-export default function Avatar({ path, name, size = 48 }) {
+export default function Avatar({ path, name, size = 48, zoom = false }) {
   const url = avatarUrl(path);
   const style = { width: size, height: size, fontSize: Math.round(size * 0.38) };
+  if (url && zoom) {
+    return (
+      <span className="av-zoom" style={{ width: size, height: size }}>
+        <ZoomImage src={url} alt={name || "Profile photo"} className="avatar" />
+      </span>
+    );
+  }
   return url ? (
     <img className="avatar" style={style} src={url} alt="" />
   ) : (
