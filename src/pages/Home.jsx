@@ -174,7 +174,7 @@ export default function Home() {
       <section className="hm-section">
         <div className="container">
           <h2 className="hm-center">How it works</h2>
-          <div className="grid hm-grid">
+          <div className="grid hm-grid hm-grid--3">
             {STEPS.map((s, i) => (
               <div className="card hm-step" key={s.title}>
                 <span className="hm-num">{i + 1}</span>

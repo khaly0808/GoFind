@@ -56,3 +56,13 @@
   .hm-seek-text { padding: 28px 22px 32px; }
   .hm-seek-photo { order: -1; height: auto; min-height: 0; aspect-ratio: 5 / 4; }
 }
+
+/* even rows: four across on desktop, so a fourth card never sits alone */
+.hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hm-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .hm-grid, .hm-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .hm-grid, .hm-grid--3 { grid-template-columns: minmax(0, 1fr); }
+}
