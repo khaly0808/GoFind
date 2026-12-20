@@ -29,3 +29,13 @@
 @media (max-width: 640px) {
   .hm-section { padding: 40px 0; }
 }
+
+.hm-stats { background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
+.hm-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center; }
+.hm-stats-row strong { display: block; color: var(--blue); font-size: 2rem; line-height: 1.1; }
+.hm-stats-row span { color: var(--text); font-size: 0.95rem; }
+
+.hm-final { background: var(--ink); color: var(--blue-tint); padding: 64px 0; text-align: center; }
+.hm-final h2 { margin: 0 0 12px; color: #fff; }
+.hm-final p { max-width: 560px; margin: 0 auto 24px; color: #CBD5E1; font-size: 1.05rem; }
+.hm-final .gf-banner-actions { justify-content: center; }

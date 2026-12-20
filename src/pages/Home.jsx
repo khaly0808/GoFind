@@ -36,6 +36,7 @@ const posted = (iso) =>
 export default function Home() {
   const [jobs, setJobs] = useState([]);
   const [people, setPeople] = useState([]);
+  const [counts, setCounts] = useState({ jobs: 0, people: 0 });
 
   useEffect(() => {
     supabase
@@ -53,6 +54,13 @@ export default function Home() {
       .order("created_at", { ascending: false })
       .limit(4)
       .then(({ data }) => setPeople(data || []));
+  }, []);
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "approved"),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "freelancer").not("headline", "is", null),
+    ]).then(([j, p]) => setCounts({ jobs: j.count || 0, people: p.count || 0 }));
   }, []);
 
   return (
@@ -113,6 +121,16 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {(counts.jobs > 0 || counts.people > 0) && (
+        <section className="hm-stats">
+          <div className="container hm-stats-row">
+            <div><strong>{counts.jobs}</strong><span>{counts.jobs === 1 ? "open opportunity" : "open opportunities"}</span></div>
+            <div><strong>{counts.people}</strong><span>{counts.people === 1 ? "freelancer" : "freelancers"}</span></div>
+            <div><strong>{CATEGORIES.length}</strong><span>categories</span></div>
+          </div>
+        </section>
+      )}
 
       <section className="hm-section">
         <div className="container">
@@ -209,7 +227,7 @@ export default function Home() {
         <div className="container">
           <h2 className="hm-center">What we offer</h2>
           <div className="grid hm-grid">
-            {services.map((s) => (
+            {services.slice(0, 4).map((s) => (
               <div className="card" key={s.title}>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
@@ -260,16 +278,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hero">
+      <section className="hm-final">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>Know someone who should be here?</h2>
+          <h2>Ready to get started?</h2>
           <p>
-            Share your personal referral link from your dashboard and help
-            others find opportunity too.
+            Create a free account to apply, hire or get hired. Have a question
+            first? Send us an enquiry and the team will get back to you.
           </p>
-          <div className="actions">
-            <Link to="/signup" className="btn">Get started</Link>
-            <Link to="/contact" className="btn btn-outline">Talk to us</Link>
+          <div className="gf-banner-actions">
+            <Link to="/signup" className="gf-cta-light">Create a free account</Link>
+            <Link to="/contact" className="gf-cta-ghost">Send an enquiry</Link>
           </div>
         </div>
       </section>
