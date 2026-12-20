@@ -1,0 +1,62 @@
+/* GoFind theme: brand blue, warm cream, deep navy, and a small amber accent.
+   Import this LAST (after every other stylesheet) so it wins. */
+:root {
+  --blue: #214be8;
+  --blue-dark: #0a2bc4;
+  --blue-tint: #eaf0ff;
+  --bg: #fbf8f2;          /* warm cream page background */
+  --ink: #0f1b3d;         /* deep navy for text and footer */
+  --amber: #ffb02e;
+  --amber-tint: #fff3d6;
+}
+
+/* hero: soft blue-to-cream wash with a warm glow */
+.gf-hero {
+  position: relative;
+  background: linear-gradient(165deg, #e4ecff 0%, #f3f2fb 45%, #fbf8f2 100%);
+}
+.gf-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 280px at 88% 8%, rgba(255, 176, 46, 0.22), transparent 65%),
+    radial-gradient(640px 380px at 0% 0%, rgba(33, 75, 232, 0.14), transparent 65%);
+}
+.gf-hero > .container { position: relative; }
+
+/* the one warm accent */
+.gf-pill { background: var(--amber-tint); border-color: #ffd98a; color: #6b4200; }
+.hm-num { background: var(--amber); color: var(--ink); }
+.hm-stats-row strong { color: var(--blue); }
+
+/* main buttons: brighter blue gradient */
+.btn,
+a.btn {
+  background: linear-gradient(135deg, #2f5cff 0%, #1a3fd6 100%) !important;
+  box-shadow: 0 6px 16px rgba(33, 75, 232, 0.3) !important;
+}
+.btn-outline,
+a.btn-outline { background: #fff !important; }
+
+/* employer banner: navy fading into brand blue, not flat navy */
+.gf-banner-card { background: linear-gradient(135deg, #0f1b3d 0%, #17338f 60%, #214be8 130%); }
+
+/* freelancer banner: brighter blue */
+.hm-seek { background: linear-gradient(135deg, #3a66ff 0%, #214be8 50%, #0f2cb0 100%); }
+
+/* final call to action: light and warm instead of another navy block */
+.hm-final { background: linear-gradient(135deg, #eaf0ff 0%, #fff3d6 100%); color: var(--ink); border-top: 1px solid var(--line); }
+.hm-final h2 { color: var(--ink); }
+.hm-final p { color: #475569; }
+.hm-final .gf-cta-light { background: var(--blue); border-color: var(--blue); color: #fff; }
+.hm-final .gf-cta-ghost { border-color: var(--blue); color: var(--blue); }
+.hm-final .gf-cta-ghost:hover { background: var(--blue); color: #fff; }
+
+/* alternate sections: white against the cream page, so they read as separate bands */
+.hm-alt { background: #fff; }
+.hm-stats { background: #fff; }
+
+/* footer uses the deeper navy automatically; keep its links readable */
+.site-footer { background: #0b1533; }
