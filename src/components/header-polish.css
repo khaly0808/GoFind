@@ -1,0 +1,44 @@
+/* Desktop header polish. Phones keep their existing drawer styles. */
+@media (min-width: 861px) {
+  .site-header .gfm-header-row { gap: 28px; }
+
+  .site-header .gfm-desktop-search { flex: 0 1 300px; max-width: 300px; min-width: 200px; }
+
+  .site-header .gfm-nav-primary {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .site-header .gfm-nav-primary a { white-space: nowrap; }
+
+  /* room on both sides of the divider */
+  .site-header .gfm-nav-utility {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-left: 12px;
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+  .site-header .gfm-nav-utility .gfm-desktop-only { gap: 22px !important; }
+
+  /* Log in matches the other links instead of standing out */
+  .site-header .gfm-nav-utility a:not(.gfm-cta) {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-header .gfm-nav-utility a:not(.gfm-cta):hover,
+  .site-header .gfm-nav-primary a:hover { color: var(--blue); }
+  .site-header .gfm-nav-utility a.active:not(.gfm-cta) { color: var(--blue); }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .site-header .gfm-header-row { gap: 18px; }
+  .site-header .gfm-nav-primary { gap: 20px; }
+  .site-header .gfm-nav-utility { padding-left: 20px; gap: 16px; }
+  .site-header .gfm-desktop-search { flex-basis: 220px; min-width: 160px; }
+}

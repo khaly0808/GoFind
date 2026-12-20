@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link, useNavigate, useLocation } from "react-router-do
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import Avatar from "./Avatar";
+import "./header-polish.css";
 import NewsletterForm from "./NewsletterForm";
 
 export default function Layout() {
