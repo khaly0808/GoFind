@@ -24,19 +24,28 @@ export default function PostJob() {
 
   const submit = async (e) => {
     e.preventDefault();
-    setBusy(true);
     setError("");
+    const location = form.location.trim();
+    if (!location) {
+      setError("Please add a location, such as a city and country. For remote roles, add where the company is based.");
+      return;
+    }
+    setBusy(true);
     const { error } = await supabase.from("jobs").insert({
       employer_id: session.user.id,
       company_name: form.company_name.trim(),
       title: form.title.trim(),
       description: form.description.trim(),
       job_type: form.job_type,
-      location: form.location.trim() || null,
+      location,
       is_remote: form.is_remote,
     });
     if (error) {
-      setError(error.message);
+      setError(
+        error.message.includes("jobs_location_required")
+          ? "Please add a location before submitting."
+          : error.message,
+      );
       setBusy(false);
     } else {
       navigate("/dashboard?posted=1");
@@ -67,7 +76,14 @@ export default function PostJob() {
           </label>
           <label>
             Location
-            <input name="location" value={form.location} onChange={update} maxLength={150} />
+            <input
+              name="location"
+              value={form.location}
+              onChange={update}
+              required
+              maxLength={150}
+              placeholder="e.g. Lagos, Nigeria"
+            />
           </label>
           <label className="check">
             <input type="checkbox" name="is_remote" checked={form.is_remote} onChange={update} />
