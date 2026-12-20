@@ -36,6 +36,7 @@ const posted = (iso) =>
 export default function Home() {
   const [jobs, setJobs] = useState([]);
   const [people, setPeople] = useState([]);
+  const [seekPhoto, setSeekPhoto] = useState(true);
   const [counts, setCounts] = useState({ jobs: 0, people: 0 });
 
   useEffect(() => {
@@ -208,6 +209,37 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section className="hm-seek-wrap">
+        <div className="container">
+          <div className={"hm-seek" + (seekPhoto ? "" : " hm-seek--nophoto")}>
+            <div className="hm-seek-text">
+              <h2>Looking for work? Showcase your skills and get hired.</h2>
+              <p>
+                Build a free profile with your experience and portfolio, then
+                apply to approved jobs, contracts and internships.
+              </p>
+              <div className="gf-banner-actions">
+                <Link to="/signup?role=freelancer" className="gf-cta-light">Join as a freelancer</Link>
+                <Link to="/jobs" className="gf-cta-ghost">Find a job</Link>
+              </div>
+            </div>
+            {seekPhoto && (
+              <img
+                className="hm-seek-photo"
+                src="/freelancer-banner.webp"
+                srcSet="/freelancer-banner-640.webp 640w, /freelancer-banner.webp 1000w"
+                sizes="(max-width: 860px) 100vw, 50vw"
+                width="1000"
+                height="800"
+                alt="A freelancer smiling at a laptop in a bright, light-filled workspace"
+                loading="lazy"
+                onError={() => setSeekPhoto(false)}
+              />
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="hm-section">
         <div className="container">
