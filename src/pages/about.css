@@ -1,0 +1,12 @@
+.ab-head { max-width: 620px; margin: 0 auto 32px; text-align: center; }
+.ab-head h2 { margin: 0 0 8px; }
+.ab-head p { margin: 0; color: var(--text); font-size: 1.05rem; }
+
+.ab-aud { display: flex; flex-direction: column; gap: 10px; }
+.ab-aud h3, .ab-aud p, .ab-value h3, .ab-value p { margin: 0; }
+.ab-aud p { flex: 1; }
+.ab-aud a { font-weight: 600; text-decoration: none; }
+.ab-aud a::after { content: " \2192"; }
+.ab-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--blue-tint); color: var(--blue); font-weight: 700; font-size: 1.1rem; }
+.ab-value { border-top: 4px solid var(--amber); }
+.ab-value h3 { margin-bottom: 8px; }
