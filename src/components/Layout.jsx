@@ -58,6 +58,11 @@ export default function Layout() {
       document.removeEventListener("keydown", onKey);
     };
   }, []);
+    // Start every new page at the top (unless the link points to a section).
+  useEffect(() => {
+    if (location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location.pathname]);
 
   // Lock page scroll while the mobile drawer is open.
   useEffect(() => {
