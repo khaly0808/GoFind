@@ -6,7 +6,7 @@ const sections = [
     title: "What GoFind is",
     content: (
       <p>
-        We’re a meeting place. We connect freelancers, job seekers and
+        We’re a meeting place. We connect freelancers, Career Seekers and
         employers, but we’re not the employer and we’re not part of any
         agreement between users. We can’t promise that an opportunity will lead
         to work or a hire.
@@ -53,7 +53,7 @@ const sections = [
       <ul>
         <li>Keep your profile and applications honest and up to date.</li>
         <li>Remember that your profile is public, and that employers see your application.</li>
-        <li>Job seeker profiles are visible only to the employers you apply to.</li>
+        <li>Career Seeker profiles are visible only to the employers you apply to.</li>
       </ul>
     ),
   },

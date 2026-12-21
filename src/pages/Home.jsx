@@ -10,7 +10,7 @@ import "./home.css";
 const TYPE_LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 
 const STEPS = [
-  { title: "Create a free account", text: "Join as a freelancer, job seeker, employer or client." },
+  { title: "Create a free account", text: "Join as a freelancer, Career Seeker, employer or client." },
   { title: "Build, post or apply", text: "Complete your profile, post an opportunity, or apply to one that fits you." },
   { title: "Get connected", text: "Employers see who applied, and clients find the right freelancer for their project." },
 ];
@@ -19,13 +19,13 @@ const REASONS = [
   { title: "Free to join", text: "Creating an account and posting an opportunity costs nothing." },
   { title: "Approved listings", text: "Every opportunity is reviewed before it goes live." },
   { title: "Direct messaging", text: "Talk to employers, clients and freelancers without leaving GoFind." },
-  { title: "Your profile, your control", text: "Freelancer profiles are public. Job seeker profiles are visible only to employers you apply to." },
+  { title: "Your profile, your control", text: "Freelancer profiles are public. Career Seeker profiles are visible only to employers you apply to." },
 ];
 
 const FAQ = [
   { q: "Does it cost anything to join?", a: "No. Joining is free, and employers can post jobs, contracts and internships for free." },
-  { q: "Who can use GoFind?", a: "Anyone, anywhere. You can join as a freelancer, job seeker, employer or client." },
-  { q: "Who can see my profile?", a: "Freelancer profiles are public so clients can find you. Job seeker profiles are visible only to the employers you apply to." },
+  { q: "Who can use GoFind?", a: "Anyone, anywhere. You can join as a freelancer, Career Seeker, employer or client." },
+  { q: "Who can see my profile?", a: "Freelancer profiles are public so clients can find you. Career Seeker profiles are visible only to the employers you apply to." },
   { q: "How do I hire a freelancer?", a: "Browse the freelancers, open a profile to see their experience and portfolio, then send a message." },
   { q: "Why is my opportunity not showing yet?", a: "New opportunities appear once the GoFind team has approved them." },
 ];
@@ -73,7 +73,7 @@ export default function Home() {
             <span className="gf-pill">Jobs · Contracts · Internships</span>
             <h1>Find the right opportunity. Or the right talent.</h1>
             <p>
-              GoFind brings freelancers, job seekers, clients and employers together
+              GoFind brings freelancers, Career Seekers, clients and employers together
               in one place, with easy access to opportunities from around the world.
             </p>
             <div className="actions">
@@ -111,7 +111,7 @@ export default function Home() {
               <strong>Freelancer</strong><span>Offer your skills and get hired</span>
             </Link>
             <Link to="/signup?role=jobseeker" className="gf-role-tile">
-              <strong>Job seeker</strong><span>Find jobs and internships</span>
+              <strong>Career Seeker</strong><span>Find jobs and internships</span>
             </Link>
             <Link to="/signup?role=employer" className="gf-role-tile">
               <strong>Employer</strong><span>Post roles and review applicants</span>
@@ -286,7 +286,7 @@ export default function Home() {
             <div className="gf-banner-text">
               <h2>Hiring? Post a job, contract or internship.</h2>
               <p>
-                Reach freelancers and job seekers from around the world, and review
+                Reach freelancers and Career Seekers from around the world, and review
                 everyone who applies in one place.
               </p>
               <div className="gf-banner-actions">

@@ -3,7 +3,7 @@ import LegalPage from "../components/LegalPage";
 const items = [
   {
     title: "Your account",
-    what: "Your name, email address, password, and and the type of account you joined as (freelancer, employer, client or job seeker).",
+    what: "Your name, email address, password, and and the type of account you joined as (freelancer, employer, client or Career Seeker).",
     why: "To sign you in and give you the right tools.",
     who: "You and our team. Employers see your name when you apply to their job. Your password is held by our sign-in provider in a protected form that we cannot read.",
   },
@@ -14,7 +14,7 @@ const items = [
     who: "Everyone. Your freelancer profile is public.",
   },
     {
-    title: "Your job seeker profile",
+    title: "Your Career Seeker profile",
     what: "Your headline, skills, country, bio, experience, any portfolio items, and the kind of work you are looking for.",
     why: "So employers can assess your applications.",
     who: "Only the employers you apply to, and our team. It is not listed publicly.",

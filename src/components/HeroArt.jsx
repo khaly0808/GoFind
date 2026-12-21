@@ -3,7 +3,7 @@ export default function HeroArt() {
     <svg
       viewBox="0 0 520 420"
       role="img"
-      aria-label="Freelancers, job seekers and employers connected on GoFind"
+      aria-label="Freelancers, Career Seekers and employers connected on GoFind"
       className="gf-hero-art"
     >
       <defs>

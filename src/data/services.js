@@ -4,7 +4,7 @@ export const services = [
     text: "Freelancers showcase their skills with a profile, portfolio and experience, get discovered by clients, and win projects.",
   },
   {
-    title: "Jobs for job seekers",
+    title: "Jobs for Career Seekers",
     text: "Find part-time and full-time roles from organizations worldwide, and apply directly through your GoFind profile.",
   },
   {

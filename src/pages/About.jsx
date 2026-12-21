@@ -23,7 +23,7 @@ export default function About() {
           <div className="card">
             <h3>Find a job or internship</h3>
             <p>
-              Job seekers browse part-time, full-time, contract and internship
+              Career Seekers browse part-time, full-time, contract and internship
               roles from organizations around the world, and apply in a few clicks.
             </p>
           </div>
@@ -48,7 +48,7 @@ export default function About() {
           <div className="card">
             <h3>1. Create a free account</h3>
             <p>
-              Choose how you want to join: as a freelancer, job seeker,
+              Choose how you want to join: as a freelancer, Career Seeker,
               employer or client.
             </p>
           </div>
