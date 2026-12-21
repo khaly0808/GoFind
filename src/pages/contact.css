@@ -1,0 +1,120 @@
+/* Contact page. Uses the site's variables (--blue, --ink, --text, --line). */
+
+.ct-hero {
+  padding: 56px 0 36px;
+  background:
+    radial-gradient(900px 300px at 85% -20%, rgba(255, 176, 46, 0.14), transparent 70%),
+    linear-gradient(180deg, #eaf0ff 0%, #fbf8f2 100%);
+}
+.ct-hero h1 { margin-bottom: 10px; }
+.ct-hero .lead { max-width: 560px; margin: 0; }
+
+.ct-body { padding: 8px 0 72px; }
+
+.ct-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Form card */
+.ct-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(20, 33, 61, 0.06);
+}
+.ct-form-title { margin: 0 0 18px; font-size: 1.35rem; }
+
+.ct-row { display: grid; gap: 16px; }
+
+.ct-form textarea { resize: vertical; min-height: 140px; }
+.ct-count {
+  justify-self: end;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.ct-submit { width: 100%; }
+.ct-privacy { margin: 0; font-size: 0.85rem; color: var(--text); }
+
+/* Hidden bot trap */
+.ct-trap { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+
+/* Success state */
+.ct-sent { text-align: center; padding: 24px 8px; }
+.ct-sent h2 { margin: 12px 0 8px; }
+.ct-sent p { max-width: 420px; margin: 0 auto 20px; }
+.ct-sent-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+/* Contact panel */
+.ct-panel {
+  background: linear-gradient(160deg, #0f1b3d 0%, #1a2f8f 60%, #214be8 100%);
+  color: #dbe5ff;
+  border-radius: 16px;
+  padding: 28px;
+}
+.ct-panel h2 { color: #fff; margin: 0 0 20px; font-size: 1.35rem; }
+.ct-panel a { color: #fff; text-underline-offset: 3px; }
+.ct-panel a:hover { color: #ffd37a; }
+
+.ct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.ct-list li { display: flex; gap: 14px; align-items: flex-start; }
+.ct-list li > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.ct-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffd37a;
+}
+.ct-label { font-size: 0.85rem; color: #a9bbf0; }
+
+.ct-whatsapp {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ct-whatsapp:hover { background: #ffe7b3; }
+
+.ct-note { margin: 18px 0 0; font-size: 0.95rem; }
+
+.ct-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Desktop: details beside the form, form leads on phones */
+@media (min-width: 880px) {
+  .ct-grid { grid-template-columns: 1.35fr 1fr; gap: 28px; }
+  .ct-row { grid-template-columns: 1fr 1fr; }
+  .ct-card { padding: 36px; }
+  .ct-panel { padding: 36px; position: sticky; top: 96px; }
+}
+
+@media (max-width: 520px) {
+  .ct-hero { padding: 40px 0 28px; }
+  .ct-card, .ct-panel { padding: 22px; border-radius: 14px; }
+}

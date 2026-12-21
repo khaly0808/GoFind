@@ -5,6 +5,7 @@ import { useAuth } from "../lib/AuthContext";
 import Avatar from "./Avatar";
 import "./header-polish.css";
 import NewsletterForm from "./NewsletterForm";
+import { SITE_CONTACT } from "../data/siteContact";
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
@@ -248,8 +249,8 @@ export default function Layout() {
           </div>
           <div>
             <strong>Contact</strong>
-            <p><a href="mailto:jeyaustin09@gmail.com">jeyaustin09@gmail.com</a></p>
-            <p><a href="tel:+2347073644531">0707 364 4531</a></p>
+            {SITE_CONTACT.email && (<p><a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>)}
+            {SITE_CONTACT.phone && (<p><a href={`tel:${SITE_CONTACT.phone}`}>{SITE_CONTACT.phoneDisplay || SITE_CONTACT.phone}</a></p>)}
             <p><Link to="/contact">Send an enquiry</Link></p>
           </div>
           <div>

@@ -1,16 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../lib/AuthContext";
+import { SITE_CONTACT } from "../data/siteContact";
+import "./contact.css";
+
+const TOPICS = [
+  "General",
+  "Freelance services",
+  "Job opportunities",
+  "Contract jobs",
+  "Internships",
+];
+
+const EMPTY = { name: "", email: "", topic: "General", message: "", website: "" };
+const MAX_MESSAGE = 2000;
 
 export default function Contact() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    topic: "General",
-    message: "",
-    website: "", // trap field: real people never see or fill this
-  });
+  const { session, profile } = useAuth();
+  const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Signed-in visitors don't need to retype who they are.
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      name: f.name || profile?.full_name || "",
+      email: f.email || session?.user?.email || "",
+    }));
+  }, [session, profile]);
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -37,87 +56,251 @@ export default function Contact() {
       setErrorMsg(
         limited
           ? error.message
-          : "The enquiry was not sent. Check your connection and try again.",
+          : "Your enquiry was not sent. Check your connection and try again.",
       );
       setStatus("error");
     } else {
       setStatus("sent");
-      setForm({ name: "", email: "", topic: "General", message: "", website: "" });
     }
   };
 
+  const sendAnother = () => {
+    setForm({
+      ...EMPTY,
+      name: profile?.full_name || "",
+      email: session?.user?.email || "",
+    });
+    setStatus("idle");
+  };
+
+  const c = SITE_CONTACT;
+  const whatsappHref = c.whatsapp ? `https://wa.me/${c.whatsapp.replace(/\D/g, "")}` : "";
+
   return (
-    <section className="section">
-      <div className="container narrow">
-        <h1>Contact us</h1>
-        <p className="lead">Send us an enquiry and we will get back to you.</p>
-
-        <div className="contact-info">
-          <div>
-            <strong>Email</strong>
-            <br />
-            <a href="mailto:jeyaustin09@gmail.com">jeyaustin09@gmail.com</a>
-          </div>
-          <div>
-            <strong>Phone</strong>
-            <br />
-            <a href="tel:+2347073644531">0707 364 4531</a>
-          </div>
+    <>
+      <section className="ct-hero">
+        <div className="container">
+          <h1>Get in touch</h1>
+          <p className="lead">
+            Questions about jobs, freelancers or our services? Send us a message
+            and a real person will reply by email.
+          </p>
         </div>
+      </section>
 
-        {status === "sent" ? (
-          <div className="notice ok">
-            Thank you. Your enquiry has been received, and we will reply by
-            email soon.
+      <section className="ct-body">
+        <div className="container ct-grid">
+          {/* Form */}
+          <div className="ct-card ct-form-card">
+            {status === "sent" ? (
+              <div className="ct-sent" role="status">
+                <span className="ct-sent-icon" aria-hidden="true"><CheckIcon /></span>
+                <h2>Enquiry received</h2>
+                <p>
+                  Thank you. We will reply to the email address you gave us
+                  {c.responseTime ? `. ${c.responseTime}.` : " as soon as we can."}
+                </p>
+                <button type="button" className="btn btn-outline" onClick={sendAnother}>
+                  Send another enquiry
+                </button>
+              </div>
+            ) : (
+              <>
+                <h2 className="ct-form-title">Send an enquiry</h2>
+                <form onSubmit={submit} className="form ct-form">
+                  <div className="ct-row">
+                    <label>
+                      Your name
+                      <input
+                        name="name"
+                        value={form.name}
+                        onChange={update}
+                        required
+                        maxLength={100}
+                        autoComplete="name"
+                      />
+                    </label>
+                    <label>
+                      Email
+                      <input
+                        name="email"
+                        type="email"
+                        value={form.email}
+                        onChange={update}
+                        required
+                        maxLength={200}
+                        autoComplete="email"
+                      />
+                    </label>
+                  </div>
+
+                  <label>
+                    What is this about?
+                    <select name="topic" value={form.topic} onChange={update}>
+                      {TOPICS.map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Message
+                    <textarea
+                      name="message"
+                      value={form.message}
+                      onChange={update}
+                      required
+                      minLength={5}
+                      maxLength={MAX_MESSAGE}
+                      rows={6}
+                      placeholder="Tell us what you need, and include any details that help us reply properly."
+                    />
+                    <span className="ct-count" aria-live="polite">
+                      {form.message.length} / {MAX_MESSAGE}
+                    </span>
+                  </label>
+
+                  {/* trap field: real people never see or fill this */}
+                  <div className="ct-trap" aria-hidden="true">
+                    <label>
+                      Leave this field empty
+                      <input
+                        name="website"
+                        value={form.website}
+                        onChange={update}
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
+                    </label>
+                  </div>
+
+                  <button className="btn ct-submit" disabled={status === "sending"}>
+                    {status === "sending" ? "Sending..." : "Send enquiry"}
+                  </button>
+
+                  {status === "error" && (
+                    <div className="notice bad" role="alert">{errorMsg}</div>
+                  )}
+
+                  <p className="ct-privacy">
+                    We only use your details to reply to this enquiry. See our{" "}
+                    <Link to="/privacy">Privacy Policy</Link>.
+                  </p>
+                </form>
+              </>
+            )}
           </div>
-        ) : (
-          <form onSubmit={submit} className="form">
-            <label>
-              Your name
-              <input name="name" value={form.name} onChange={update} required maxLength={100} />
-            </label>
-            <label>
-              Email
-              <input name="email" type="email" value={form.email} onChange={update} required maxLength={200} />
-            </label>
-            <label>
-              Topic
-              <select name="topic" value={form.topic} onChange={update}>
-                <option>General</option>
-                <option>Freelance services</option>
-                <option>Job opportunities</option>
-                <option>Contract jobs</option>
-                <option>Internships</option>
-              </select>
-            </label>
-            <label>
-              Message
-              <textarea name="message" value={form.message} onChange={update} required minLength={5} maxLength={2000} rows={6} />
-            </label>
 
-            <div
-              aria-hidden="true"
-              style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}
-            >
-              <label>
-                Leave this field empty
-                <input
-                  name="website"
-                  value={form.website}
-                  onChange={update}
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-              </label>
+          {/* Contact details */}
+          <aside className="ct-panel" aria-label="Contact details">
+            <h2>Reach us directly</h2>
+            <ul className="ct-list">
+              {c.email && (
+                <li>
+                  <span className="ct-ico" aria-hidden="true"><MailIcon /></span>
+                  <div>
+                    <span className="ct-label">Email</span>
+                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </div>
+                </li>
+              )}
+              {c.phone && (
+                <li>
+                  <span className="ct-ico" aria-hidden="true"><PhoneIcon /></span>
+                  <div>
+                    <span className="ct-label">Phone</span>
+                    <a href={`tel:${c.phone}`}>{c.phoneDisplay || c.phone}</a>
+                  </div>
+                </li>
+              )}
+              {c.location && (
+                <li>
+                  <span className="ct-ico" aria-hidden="true"><PinIcon /></span>
+                  <div>
+                    <span className="ct-label">Location</span>
+                    <span>{c.location}</span>
+                  </div>
+                </li>
+              )}
+              {c.hours && (
+                <li>
+                  <span className="ct-ico" aria-hidden="true"><ClockIcon /></span>
+                  <div>
+                    <span className="ct-label">Hours</span>
+                    <span>{c.hours}</span>
+                  </div>
+                </li>
+              )}
+            </ul>
+
+            {whatsappHref && (
+              <a className="ct-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer">
+                Chat on WhatsApp
+              </a>
+            )}
+
+            {c.responseTime && <p className="ct-note">{c.responseTime}.</p>}
+
+            <div className="ct-links">
+              <span className="ct-label">Looking for something specific?</span>
+              <Link to="/jobs">Browse opportunities</Link>
+              <Link to="/freelancers">Find a freelancer</Link>
+              <Link to="/services">See our services</Link>
             </div>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
 
-            <button className="btn" disabled={status === "sending"}>
-              {status === "sending" ? "Sending..." : "Send enquiry"}
-            </button>
-            {status === "error" && <div className="notice bad">{errorMsg}</div>}
-          </form>
-        )}
-      </div>
-    </section>
+function svgProps() {
+  return {
+    width: 20,
+    height: 20,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.7,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  };
+}
+function MailIcon() {
+  return (
+    <svg {...svgProps()}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </svg>
+  );
+}
+function PhoneIcon() {
+  return (
+    <svg {...svgProps()}>
+      <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+    </svg>
+  );
+}
+function PinIcon() {
+  return (
+    <svg {...svgProps()}>
+      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+function ClockIcon() {
+  return (
+    <svg {...svgProps()}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+function CheckIcon() {
+  return (
+    <svg {...svgProps()} width="28" height="28" strokeWidth={2.2}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
   );
 }
