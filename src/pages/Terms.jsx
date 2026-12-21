@@ -28,7 +28,14 @@ const sections = [
     id: "hiring",
     title: "If you’re hiring",
     content: (
-      {
+      <ul>
+        <li>Post only real opportunities that you’re entitled to offer.</li>
+        <li>Never ask applicants to pay in order to apply or be considered.</li>
+        <li>Our team reviews every post before it appears, and we may decline or remove any post.</li>
+      </ul>
+    ),
+  },
+  {
     id: "clients",
     title: "If you’re hiring a freelancer for a project",
     content: (
@@ -38,13 +45,6 @@ const sections = [
         <li>Never ask a freelancer to pay you, or to share sensitive personal documents.</li>
       </ul>
     ),
-  },  
-      <ul>
-        <li>Post only real opportunities that you’re entitled to offer.</li>
-        <li>Never ask applicants to pay in order to apply or be considered.</li>
-        <li>Our team reviews every post before it appears, and we may decline or remove any post.</li>
-      </ul>
-    ),
   },
   {
     id: "seeking",
@@ -52,7 +52,7 @@ const sections = [
     content: (
       <ul>
         <li>Keep your profile and applications honest and up to date.</li>
-        <li>Remember that your profile is public, and that employers see your application.</li>
+        <li>Remember that freelancer profiles are public, and that employers see your application.</li>
         <li>Career Seeker profiles are visible only to the employers you apply to.</li>
       </ul>
     ),
@@ -71,9 +71,7 @@ const sections = [
   {
     id: "step-in",
     title: "When we step in",
-    content: (
-      <p>We may remove content or suspend accounts that break these rules.</p>
-    ),
+    content: <p>We may remove content or suspend accounts that break these rules.</p>,
   },
   {
     id: "fine-print",

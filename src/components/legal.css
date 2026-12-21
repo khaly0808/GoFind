@@ -1,0 +1,56 @@
+.lp-wrap { max-width: 1040px; }
+.lp-hero { background: linear-gradient(165deg, #e4ecff 0%, #fbf8f2 100%); padding: 48px 0 40px; border-bottom: 1px solid var(--line); }
+.lp-meta { display: inline-block; padding: 4px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; color: var(--text); }
+.lp-hero h1 { margin: 14px 0 12px; max-width: 700px; }
+.lp-intro { max-width: 640px; margin: 0 0 16px; font-size: 1.1rem; }
+.lp-print { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; }
+
+.lp-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-top: 40px; padding-bottom: 72px; align-items: start; }
+.lp-toc { position: sticky; top: 90px; }
+.lp-toc-title { margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
+.lp-toc ol, .lp-toc-mobile ol { margin: 0; padding: 0; list-style: none; }
+.lp-toc a, .lp-toc-mobile a { display: flex; gap: 10px; padding: 7px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; color: var(--text); font-size: 0.92rem; line-height: 1.35; text-decoration: none; }
+.lp-toc a span, .lp-toc-mobile a span { flex: 0 0 18px; color: #94A3B8; font-weight: 600; }
+.lp-toc a:hover, .lp-toc-mobile a:hover { background: var(--blue-tint); color: var(--ink); }
+.lp-toc a.lp-on, .lp-toc-mobile a.lp-on { border-left-color: var(--blue); background: var(--blue-tint); color: var(--ink); font-weight: 600; }
+.lp-toc-mobile { display: none; margin-bottom: 24px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; }
+.lp-toc-mobile summary { padding: 12px 8px; font-weight: 600; color: var(--ink); cursor: pointer; }
+
+.lp-main { min-width: 0; }
+.lp-summary { margin-bottom: 40px; }
+.lp-glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lp-tile { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: 14px; padding: 18px 20px; }
+.lp-tile strong { display: block; margin-bottom: 6px; color: var(--ink); }
+.lp-tile p { margin: 0; font-size: 0.95rem; }
+
+.lp-section { scroll-margin-top: 90px; padding: 8px 0 32px; }
+.lp-section + .lp-section { border-top: 1px solid var(--line); padding-top: 32px; }
+.lp-section h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 1.4rem; }
+.lp-num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-tint); color: var(--blue); font-size: 0.95rem; }
+.lp-section p { margin: 0 0 14px; line-height: 1.75; }
+.lp-section ul { margin: 0; padding-left: 1.25rem; }
+.lp-section li { margin: 8px 0; line-height: 1.7; }
+
+.lp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lp-card { display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.lp-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lp-card h3 { margin: 0; font-size: 1.05rem; }
+.lp-tag { padding: 3px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.lp-tag--public { background: #FFF3D6; color: #7A4B00; }
+.lp-tag--limited { background: var(--blue-tint); color: #1A3FD0; }
+.lp-tag--private { background: #DCFCE7; color: #166534; }
+.lp-row { margin: 0 !important; font-size: 0.95rem; line-height: 1.6 !important; }
+.lp-row strong { display: block; margin-bottom: 1px; font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: #64748B; }
+
+.lp-top { margin: 24px 0 0; text-align: right; }
+
+@media (max-width: 900px) {
+  .lp-layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
+  .lp-toc { display: none; }
+  .lp-toc-mobile { display: block; }
+  .lp-glance, .lp-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .site-header, .site-footer, .lp-toc, .lp-toc-mobile, .lp-print, .lp-top { display: none !important; }
+  .lp-layout { display: block; }
+}
