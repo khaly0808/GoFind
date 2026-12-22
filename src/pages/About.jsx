@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
-import "./home.css";
-import "./about.css";
+import "./company.css";
 
 const AUDIENCES = [
   {
@@ -46,103 +45,87 @@ const VALUES = [
   { title: "Reviewed listings", text: "Every opportunity is reviewed by our team before it goes live." },
 ];
 
+const SIDES = [
+  { title: "Looking for work", people: AUDIENCES.slice(0, 2) },
+  { title: "Looking to hire", people: AUDIENCES.slice(2) },
+];
+
 export default function About() {
   return (
-    <>
-      <section className="gf-hero">
-        <div className="container gf-hero-grid">
-          <div className="gf-hero-text">
-            <span className="gf-pill">About GoFind</span>
+    <div className="co">
+      <header className="co-hero">
+        <div className="container co-hero-grid">
+          <div>
             <h1>Where talent and opportunity meet</h1>
-            <p>
-              Freelancers, Career Seekers, clients and employers from anywhere in
-              the world connect in one simple, free place, with no complicated steps.
-            </p>
-            <div className="actions">
+            <p>Freelancers, Career Seekers, clients and employers from anywhere in the world connect in one simple, free place, with no complicated steps.</p>
+            <div className="co-actions">
               <Link to="/signup" className="btn">Create your account</Link>
               <Link to="/jobs" className="btn btn-outline">Browse opportunities</Link>
             </div>
           </div>
-          <div className="gf-photo">
-            <img
-              src="/hero-team.webp"
-              srcSet="/hero-team-640.webp 640w, /hero-team.webp 1000w"
-              sizes="(max-width: 860px) 100vw, 50vw"
-              width="1000"
-              height="750"
-              alt="Three colleagues talking around a laptop in a bright office"
-            />
-          </div>
+          <img
+            src="/about-desk.webp"
+            srcSet="/about-desk-720.webp 720w, /about-desk.webp 1400w"
+            sizes="(max-width: 860px) 100vw, 50vw"
+            width="1400"
+            height="1050"
+            alt="Two people laughing across a desk with their laptops, a city skyline behind them"
+          />
+        </div>
+      </header>
+
+      <section className="container co-block">
+        <h2>Two sides, one desk</h2>
+        <div className="co-split">
+          {SIDES.map((side) => (
+            <div className="co-panel" key={side.title}>
+              <h3>{side.title}</h3>
+              {side.people.map((a) => (
+                <div className="co-row" key={a.title}>
+                  <h4>{a.title}</h4>
+                  <p>{a.text}</p>
+                  <Link to={a.to}>{a.cta} &rarr;</Link>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="hm-section">
-        <div className="container">
-          <div className="ab-head">
-            <h2>What you can do on GoFind</h2>
-            <p>Four ways to join, one place to connect.</p>
-          </div>
-          <div className="grid hm-grid">
-            {AUDIENCES.map((a) => (
-              <div className="card ab-aud" key={a.title}>
-                <span className="ab-icon" aria-hidden="true">{a.letter}</span>
-                <h3>{a.title}</h3>
-                <p>{a.text}</p>
-                <Link to={a.to}>{a.cta}</Link>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className="container co-block">
+        <h2>How it works</h2>
+        <ol className="co-steps">
+          {STEPS.map((s) => (
+            <li key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="hm-section hm-alt">
+      <section className="co-band">
         <div className="container">
-          <div className="ab-head">
-            <h2>How it works</h2>
-            <p>Three steps from sign-up to your first connection.</p>
-          </div>
-          <div className="grid hm-grid hm-grid--3">
-            {STEPS.map((s, i) => (
-              <div className="card hm-step" key={s.title}>
-                <span className="hm-num">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="hm-section">
-        <div className="container">
-          <div className="ab-head">
-            <h2>What we stand for</h2>
-            <p>The principles behind how GoFind works.</p>
-          </div>
-          <div className="grid hm-grid">
+          <h2>What we stand for</h2>
+          <dl className="co-values">
             {VALUES.map((v) => (
-              <div className="card ab-value" key={v.title}>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
+              <div key={v.title}>
+                <dt>{v.title}</dt>
+                <dd>{v.text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section className="hm-final">
-        <div className="container">
-          <h2>Join GoFind today</h2>
-          <p>
-            Every account has its own referral link, so you can bring in people
-            who could benefit too. Have a question first? Talk to us.
-          </p>
-          <div className="gf-banner-actions">
-            <Link to="/signup" className="gf-cta-light">Create your account</Link>
-            <Link to="/contact" className="gf-cta-ghost">Talk to us</Link>
-          </div>
+      <section className="container co-block co-end">
+        <h2>Join GoFind today</h2>
+        <p>Every account has its own referral link, so you can bring in people who could benefit too. Have a question first? Talk to us.</p>
+        <div className="co-actions">
+          <Link to="/signup" className="btn">Create your account</Link>
+          <Link to="/contact" className="btn btn-outline">Talk to us</Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }
