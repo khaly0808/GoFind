@@ -3,6 +3,13 @@ import { supabase } from "../lib/supabase";
 
 const bucket = () => supabase.storage.from("call-recordings");
 
+const OUTCOME = {
+  ringing: { label: "No answer", cls: "off" },
+  answered: { label: "Answered", cls: "live" },
+  ended: { label: "Ended", cls: "live" },
+  declined: { label: "Declined", cls: "bad" },
+};
+
 // New recordings are a folder of 5-second parts; older ones are a single file.
 async function loadRecording(path) {
   let files = [path];
@@ -53,29 +60,55 @@ export default function CallRow({ call }) {
     setLoading(false);
   }
 
+  const out = OUTCOME[call.outcome] || { label: call.outcome || "Unknown", cls: "off" };
+  const noRecording =
+    call.outcome === "declined" || (call.outcome === "ringing" && !call.recording_path);
+  const when = new Date(call.started_at).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
   return (
-    <div className="card">
-      <h3>{call.caller?.full_name || "Someone"} → {call.receiver?.full_name || "Someone"}</h3>
-      <p className="muted">
-        {new Date(call.started_at).toLocaleString()} · {call.outcome}
-        {minutes !== null ? ` · ${minutes} min` : ""}
-      </p>
+    <article className="ad-call">
+      <div className="ad-call-top">
+        <div className="ad-row-main">
+          <strong>
+            {call.caller?.full_name || "Someone"} called {call.receiver?.full_name || "someone"}
+          </strong>
+          <span className="ad-meta">
+            {when}
+            {minutes !== null ? `, ${minutes} min` : ""}
+          </span>
+        </div>
+        <span className={`ad-chip ad-chip--${out.cls}`}>{out.label}</span>
+      </div>
+
       {url ? (
-        <audio controls src={url} style={{ width: "100%" }} />
-      ) : call.outcome === "declined" ? (
-        <p className="muted">No recording for this call.</p>
+        <audio controls src={url} className="ad-audio" />
+      ) : noRecording ? (
+        <p className="ad-meta">No recording for this call.</p>
       ) : (
-        <>
-          <label>
-            Complaint or safety reason{" "}
-            <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
-          </label>
-          <button type="button" className="btn btn-outline" onClick={play} disabled={loading || reason.trim().length < 10}>
-            {loading ? "Loading..." : "Play recording"}
-          </button>
-        </>
+        <details className="ad-details">
+          <summary>Review recording</summary>
+          <div className="ad-reason">
+            <label htmlFor={`reason-${call.id}`}>Complaint or safety reason</label>
+            <input
+              id={`reason-${call.id}`}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={300}
+              placeholder="Describe the complaint or concern (at least 10 characters)"
+            />
+            <button type="button" className="btn btn-outline ad-small" onClick={play} disabled={loading || reason.trim().length < 10}>
+              {loading ? "Loading..." : "Play recording"}
+            </button>
+          </div>
+        </details>
       )}
       {err && <div className="notice bad">{err}</div>}
-    </div>
+    </article>
   );
 }

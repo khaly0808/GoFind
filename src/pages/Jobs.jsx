@@ -14,11 +14,28 @@ const TYPES = [
 ];
 const LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 
-const posted = (iso) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const SORTS = [
+  { value: "new", label: "Newest first" },
+  { value: "old", label: "Oldest first" },
+  { value: "az", label: "Title A to Z" },
+];
+
+const DAY = 86400000;
+
+const posted = (iso) => {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / DAY);
+  if (days <= 0) return "Posted today";
+  if (days === 1) return "Posted yesterday";
+  if (days < 14) return `Posted ${days} days ago`;
+  return `Posted ${new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+};
+const isNew = (iso) => Date.now() - new Date(iso).getTime() <= 7 * DAY;
 
 export default function Jobs() {
   const [type, setType] = useState("");
+  const [place, setPlace] = useState("");
+  const [remoteOnly, setRemoteOnly] = useState(false);
+  const [sort, setSort] = useState("new");
   const [jobs, setJobs] = useState([]);
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,8 +94,27 @@ export default function Jobs() {
     setSearchParams(next);
   };
 
-  const shown = type ? jobs.filter((j) => j.job_type === type) : jobs;
+  const places = [...new Set(jobs.map((j) => (j.location || "").trim()).filter(Boolean))].sort();
+
+  const shown = jobs
+    .filter((j) => !type || j.job_type === type)
+    .filter((j) => !place || (j.location || "").trim() === place)
+    .filter((j) => !remoteOnly || j.is_remote)
+    .sort((a, b) =>
+      sort === "az"
+        ? (a.title || "").localeCompare(b.title || "")
+        : sort === "old"
+        ? new Date(a.created_at) - new Date(b.created_at)
+        : new Date(b.created_at) - new Date(a.created_at)
+    );
+
   const count = (value) => (value ? jobs.filter((j) => j.job_type === value).length : jobs.length);
+  const filtering = !!(type || place || remoteOnly);
+  const clearFilters = () => {
+    setType("");
+    setPlace("");
+    setRemoteOnly(false);
+  };
 
   return (
     <>
@@ -100,25 +136,48 @@ export default function Jobs() {
 
       <section className="section jb-body">
         <div className="container jb-wrap">
-          <div className="filters" role="group" aria-label="Filter by job type">
-            {TYPES.map((t) => (
-              <button
-                type="button"
-                key={t.value}
-                className={"chip" + (type === t.value ? " chip-on" : "")}
-                aria-pressed={type === t.value}
-                onClick={() => setType(t.value)}
-              >
-                {t.label}
-                {!loading && <span className="chip-count">{count(t.value)}</span>}
-              </button>
-            ))}
+          <div className="jb-toolbar">
+            <div className="jb-types" role="group" aria-label="Filter by job type">
+              {TYPES.map((t) => (
+                <button
+                  type="button"
+                  key={t.value}
+                  className={"chip" + (type === t.value ? " chip-on" : "")}
+                  aria-pressed={type === t.value}
+                  onClick={() => setType(t.value)}
+                >
+                  {t.label}
+                  {!loading && <span className="chip-count">{count(t.value)}</span>}
+                </button>
+              ))}
+            </div>
+
+            <div className="jb-controls">
+              {places.length > 1 && (
+                <select className="jb-select" aria-label="Filter by location" value={place} onChange={(e) => setPlace(e.target.value)}>
+                  <option value="">All locations</option>
+                  {places.map((p) => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+              )}
+              <label className={"jb-toggle" + (remoteOnly ? " is-on" : "")}>
+                <input type="checkbox" checked={remoteOnly} onChange={(e) => setRemoteOnly(e.target.checked)} />
+                Remote only
+              </label>
+              <select className="jb-select" aria-label="Sort opportunities" value={sort} onChange={(e) => setSort(e.target.value)}>
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {!loading && (
-            <p className="muted" aria-live="polite">
+            <p className="muted jb-count" aria-live="polite">
               Showing {shown.length} {shown.length === 1 ? "opportunity" : "opportunities"}
               {q && <> for "{q}". <button type="button" className="link-btn" onClick={() => search("")}>Clear search</button></>}
+              {filtering && <> <button type="button" className="link-btn" onClick={clearFilters}>Clear filters</button></>}
             </p>
           )}
           {error && <div className="notice bad">{error}</div>}
@@ -127,30 +186,37 @@ export default function Jobs() {
             <p>Loading...</p>
           ) : shown.length === 0 ? (
             <p className="jb-empty">
-              {q || type ? "No opportunities match your search." : "No opportunities posted yet. Check back soon."}
+              {q || filtering ? "No opportunities match your search." : "No opportunities posted yet. Check back soon."}
             </p>
           ) : (
             <div className="list">
-              {shown.map((j) => (
-                <article className="card jb-card" key={j.id}>
-                  <span className="jb-logo" aria-hidden="true">
-                    {(j.company_name || j.title || "?").trim().charAt(0).toUpperCase()}
-                  </span>
-                  <div className="jb-main">
-                    <h2><Link to={`/jobs/${j.id}`}>{j.title}</Link></h2>
-                    <p className="muted">{j.company_name}</p>
-                    <div className="jb-tags">
-                      <span>{LABEL[j.job_type]}</span>
-                      {j.location && <span>{j.location}</span>}
-                      {j.is_remote && <span>Remote</span>}
+              {shown.map((j) => {
+                const snippet = (j.description || "").replace(/\s+/g, " ").trim();
+                return (
+                  <article className="card jb-card" key={j.id}>
+                    <span className="jb-logo" aria-hidden="true">
+                      {(j.company_name || j.title || "?").trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div className="jb-main">
+                      <div className="jb-titlerow">
+                        <h2><Link to={`/jobs/${j.id}`}>{j.title}</Link></h2>
+                        {isNew(j.created_at) && <span className="jb-new">New</span>}
+                      </div>
+                      <p className="muted jb-company">{j.company_name}</p>
+                      {snippet && <p className="jb-snippet">{snippet}</p>}
+                      <div className="jb-tags">
+                        <span>{LABEL[j.job_type]}</span>
+                        {j.location && <span>{j.location}</span>}
+                        {j.is_remote && <span>Remote</span>}
+                      </div>
                     </div>
-                  </div>
-                  <div className="jb-side">
-                    <small>Posted {posted(j.created_at)}</small>
-                    <Link className="btn" to={`/jobs/${j.id}`}>View and apply</Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="jb-side">
+                      <small>{posted(j.created_at)}</small>
+                      <Link className="btn" to={`/jobs/${j.id}`}>View and apply</Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
 

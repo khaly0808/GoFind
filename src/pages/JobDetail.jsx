@@ -3,9 +3,13 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import MessageButton from "../components/MessageButton";
+import "./jobs.css";
 
 const LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 const STATUS_LABEL = { pending: "Waiting for the employer", accepted: "Accepted", declined: "Not selected" };
+
+const fmtDate = (iso) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export default function JobDetail() {
   const { id } = useParams();
@@ -36,6 +40,12 @@ export default function JobDetail() {
         setLoading(false);
       });
   }, [id]);
+
+  // Pre-fill the contact box with the account email; the person can change it.
+  useEffect(() => {
+    const email = session?.user?.email;
+    if (email) setContact((c) => c || email);
+  }, [session]);
 
   useEffect(() => {
     setMine(null);
@@ -89,14 +99,15 @@ export default function JobDetail() {
 
   function renderAction() {
     if (isOwner) {
+      const state = job.status === "pending" ? "Pending approval" : job.status === "approved" ? "Live" : "Closed";
       return (
-        <div className="card">
-          <h2 style={{ marginTop: 0 }}>Your opportunity</h2>
+        <div>
+          <h2>Your opportunity</h2>
           <p className="muted">
-            {job.status === "pending" ? "Pending approval" : job.status === "approved" ? "Live" : "Closed"}
-            {count !== null ? ` · ${count} applicant(s)` : ""}
+            {state}
+            {count !== null ? `, ${count} ${count === 1 ? "applicant" : "applicants"}` : ""}
           </p>
-          <Link className="btn" to="/dashboard">View applicants</Link>
+          <Link className="btn" to="/dashboard?tab=applicants">View applicants</Link>
         </div>
       );
     }
@@ -151,18 +162,35 @@ export default function JobDetail() {
   if (loading) return <p className="container section">Loading...</p>;
   if (!job) return <p className="container section">This opportunity is not available.</p>;
 
+  const action = renderAction();
+  const initial = (job.company_name || job.title || "?").trim().charAt(0).toUpperCase();
+
   return (
-    <section className="section">
-      <div className="container narrow">
-        <p><Link to="/jobs">← All opportunities</Link></p>
-        <h1>{job.title}</h1>
-        <p className="muted">
-          {job.company_name} · {LABEL[job.job_type]}
-          {job.location ? ` · ${job.location}` : ""}
-          {job.is_remote ? " · Remote" : ""}
-        </p>
-        <p style={{ whiteSpace: "pre-wrap" }}>{job.description}</p>
-        {renderAction()}
+    <section className="section jd">
+      <div className="container jb-wrap jd-wrap">
+        <Link to="/jobs" className="jd-back">Back to opportunities</Link>
+
+        <header className="card jd-head">
+          <span className="jb-logo jd-logo" aria-hidden="true">{initial}</span>
+          <div className="jd-title">
+            <h1>{job.title}</h1>
+            {job.company_name && <p className="muted jd-company">{job.company_name}</p>}
+            <div className="jb-tags">
+              {LABEL[job.job_type] && <span>{LABEL[job.job_type]}</span>}
+              {job.location && <span>{job.location}</span>}
+              {job.is_remote && <span>Remote</span>}
+            </div>
+          </div>
+          {job.created_at && <small className="jd-posted">Posted {fmtDate(job.created_at)}</small>}
+        </header>
+
+        <div className={"jd-grid" + (action ? "" : " jd-grid--solo")}>
+          <article className="card jd-desc">
+            <h2>About this opportunity</h2>
+            <div className="jd-text">{job.description}</div>
+          </article>
+          {action && <aside className="card jd-side">{action}</aside>}
+        </div>
       </div>
     </section>
   );

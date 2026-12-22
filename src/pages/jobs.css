@@ -5,21 +5,99 @@
 .jb-search { display: flex; gap: 10px; flex-wrap: wrap; }
 .jb-search input { flex: 1 1 240px; min-width: 0; font: inherit; padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); }
 .jb-body { padding-top: 24px; }
+
+/* ---------- filters ---------- */
+.jb-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 14px; }
+.jb-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.jb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jb-select {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  max-width: 100%;
+}
+.jb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.jb-toggle input { width: auto; margin: 0; accent-color: var(--blue); }
+.jb-toggle.is-on { background: var(--blue-tint); border-color: var(--blue); }
+.jb-count { margin: 0 0 16px; }
+
+/* ---------- list cards ---------- */
 .jb-card { display: flex; align-items: center; gap: 18px; border-radius: 16px; overflow-wrap: anywhere; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .jb-card:hover { border-color: var(--blue); box-shadow: 0 8px 24px rgba(20, 33, 61, 0.08); }
 .jb-logo { flex-shrink: 0; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--blue-tint); color: var(--blue); font-size: 1.3rem; font-weight: 700; }
 .jb-main { flex: 1; min-width: 0; }
+.jb-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .jb-main h2 { margin: 0; font-size: 1.15rem; }
 .jb-main h2 a { color: var(--ink); text-decoration: none; }
+.jb-main h2 a:hover { color: var(--blue); }
 .jb-main p { margin: 0 0 8px; }
+.jb-company { margin-top: 2px; }
+.jb-new { padding: 2px 10px; border-radius: 999px; background: #ffb02e; color: #3b2300; font-size: 0.75rem; font-weight: 700; }
+.jb-snippet {
+  color: var(--text);
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .jb-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .jb-tags span { padding: 2px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 0.85rem; color: var(--ink); }
 .jb-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
 .jb-side small { color: #64748B; }
 .jb-empty { padding: 32px; text-align: center; background: var(--white); border: 1px dashed var(--line); border-radius: 16px; }
 
+/* ================= job detail ================= */
+.jd-wrap { max-width: 1040px; }
+.jd-back { display: inline-block; margin-bottom: 16px; font-weight: 600; }
+.jd-head { display: flex; align-items: center; gap: 20px; padding: 24px; margin-bottom: 20px; border-radius: 16px; }
+.jd-logo { width: 64px; height: 64px; font-size: 1.6rem; border-radius: 14px; }
+.jd-title { flex: 1; min-width: 0; }
+.jd-title h1 { margin: 0 0 2px; font-size: 1.8rem; overflow-wrap: anywhere; }
+.jd-company { margin: 0 0 10px; font-size: 1.05rem; }
+.jd-posted { flex-shrink: 0; align-self: flex-start; color: #64748B; }
+
+.jd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.jd-grid--solo { grid-template-columns: minmax(0, 1fr); }
+.jd-desc { padding: 28px; border-radius: 16px; }
+.jd-desc h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.jd-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; color: var(--ink); }
+
+.jd-side { position: sticky; top: 92px; padding: 24px; border-radius: 16px; }
+.jd-side h2 { margin: 0 0 10px; font-size: 1.25rem; }
+.jd-side .form { margin-bottom: 0; }
+.jd-side .card { border: 0; box-shadow: none; padding: 0; margin-top: 18px !important; padding-top: 18px; border-top: 1px solid var(--line); border-radius: 0; }
+.jd-side .btn { max-width: 100%; }
+
+/* ================= tablet and phone ================= */
+@media (max-width: 860px) {
+  .jd-grid { grid-template-columns: minmax(0, 1fr); }
+  .jd-side { position: static; }
+}
+
 @media (max-width: 640px) {
   .jb-card { flex-wrap: wrap; align-items: flex-start; gap: 14px; }
   .jb-main { flex-basis: calc(100% - 70px); }
   .jb-side { width: 100%; align-items: stretch; text-align: center; }
+  .jb-controls { width: 100%; }
+  .jb-controls .jb-select { flex: 1 1 140px; }
+  .jd-head { flex-wrap: wrap; padding: 18px; gap: 14px; }
+  .jd-logo { width: 52px; height: 52px; font-size: 1.3rem; }
+  .jd-title h1 { font-size: 1.5rem; }
+  .jd-posted { width: 100%; }
+  .jd-desc, .jd-side { padding: 20px 16px; }
 }
