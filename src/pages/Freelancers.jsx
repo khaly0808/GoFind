@@ -18,7 +18,7 @@ export default function Freelancers() {
   const cat = Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, rawCat) ? rawCat : "";
   const q = params.get("q") || "";
   const country = params.get("country") || "";
-  const sort = params.get("sort") || "new";
+  const sort = params.get("sort") || "az";
 
   const setParam = (key, value) =>
     setParams((prev) => {
@@ -125,9 +125,9 @@ export default function Freelancers() {
                 {filtering && <> <button type="button" className="link-btn" onClick={clearFilters}>Clear filters</button></>}
               </p>
               <select aria-label="Sort freelancers" value={sort} onChange={(e) => setParam("sort", e.target.value)}>
+                <option value="az">Name A to Z</option>
                 <option value="new">Newest first</option>
                 <option value="old">Oldest first</option>
-                <option value="az">Name A to Z</option>
               </select>
             </div>
 
