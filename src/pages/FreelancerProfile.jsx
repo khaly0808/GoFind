@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import MessageButton from "../components/MessageButton";
 import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
+import PortfolioCover from "../components/PortfolioCover";
 import Avatar from "../components/Avatar";
 import { CATEGORY_LABEL } from "../data/categories";
 import "./profile.css";
@@ -211,11 +212,13 @@ export default function FreelancerProfile() {
                 <div className="pf-tiles">
                   {portfolio.map((i) => (
                     <article className="pf-tile" key={i.id}>
-                      {i.image_path && (
-                        <div className="pf-tile-media">
+                      <div className="pf-tile-media">
+                        {i.image_path ? (
                           <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />
-                        </div>
-                      )}
+                        ) : (
+                          <PortfolioCover title={i.title} link={i.link_url} file={i.file_path && imageUrl(i.file_path)} />
+                        )}
+                      </div>
                       <div className="pf-tile-body">
                         <h3>{i.title}</h3>
                         {i.description && <p>{i.description}</p>}

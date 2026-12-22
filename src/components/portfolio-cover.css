@@ -1,0 +1,4 @@
+.pcover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; aspect-ratio: 4 / 3; padding: 16px; box-sizing: border-box; border-radius: 10px; background: linear-gradient(160deg, #0f1b3d 0%, #214be8 100%); color: #fff; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.pcover strong { font-size: 2.6rem; line-height: 1; color: var(--amber); }
+.pcover span { font-size: 0.9rem; }
+.pf-tile-media .pcover { height: 100%; border-radius: 0; }

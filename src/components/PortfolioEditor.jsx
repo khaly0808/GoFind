@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import ZoomImage from "./ZoomImage";
+import PortfolioCover from "./PortfolioCover";
 
 const MAX_ITEMS = 6;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -156,7 +157,11 @@ export default function PortfolioEditor({ userId, isPublic = true }) {
       <div className="grid">
         {items.map((i) => (
           <div className="card" key={i.id}>
-            {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
+            {i.image_path ? (
+              <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />
+            ) : (
+              <PortfolioCover title={i.title} link={i.link_url} file={i.file_path && imageUrl(i.file_path)} />
+            )}
             <h3>{i.title}</h3>
             {i.description && <p>{i.description}</p>}
             {i.file_path && (
