@@ -17,6 +17,8 @@ export default function Freelancers() {
   const rawCat = params.get("category") || "";
   const cat = Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, rawCat) ? rawCat : "";
   const q = params.get("q") || "";
+  const country = params.get("country") || "";
+  const sort = params.get("sort") || "new";
 
   const setParam = (key, value) =>
     setParams((prev) => {
@@ -45,105 +47,124 @@ export default function Freelancers() {
     if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
   });
 
+  // Country is free text on profiles, so group spellings that differ only in case or spaces.
+  const key = (v) => (v || "").trim().toLowerCase();
+  const countries = [...new Map(people.filter((p) => key(p.country)).map((p) => [key(p.country), p.country.trim()]))]
+    .sort((a, b) => a[1].localeCompare(b[1]));
+
   const shown = people.filter(
     (p) =>
       (!cat || p.category === cat) &&
+      (!country || key(p.country) === country) &&
       [p.full_name, p.headline, (p.skills || []).join(" "), p.country, CATEGORY_LABEL[p.category]]
         .join(" ")
         .toLowerCase()
-        .includes(q.toLowerCase()),
+        .includes(q.trim().toLowerCase()),
   );
+  // People arrive newest first from the database.
+  if (sort === "old") shown.reverse();
+  if (sort === "az") shown.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
 
   const clearFilters = () =>
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete("category");
       next.delete("q");
+      next.delete("country");
       return next;
     }, { replace: true });
 
   const chips = [{ value: "", label: "All" }, ...SORTED];
 
+  const filtering = !!(cat || country || q.trim());
+
   return (
-    <section className="section">
-      <div className="container">
-        <h1>Find a freelancer</h1>
-        <p className="lead">Browse skilled professionals across many fields.</p>
-
-        <div className="filters" role="group" aria-label="Filter by category">
-          {chips.map((c) => (
-            <button
-              type="button"
-              key={c.value}
-              className={"chip" + (cat === c.value ? " chip-on" : "")}
-              aria-pressed={cat === c.value}
-              onClick={() => setParam("category", c.value)}
-            >
-              {c.label}
-              {!loading && <span className="chip-count">{c.value ? counts[c.value] || 0 : people.length}</span>}
-            </button>
-          ))}
+    <>
+      <header className="fl-hero">
+        <div className="container">
+          <h1>Find a freelancer</h1>
+          <p>Browse skilled professionals across many fields.</p>
+          <div className="fl-find">
+            <input
+              aria-label="Search freelancers"
+              placeholder="Search by name or skill"
+              value={q}
+              onChange={(e) => setParam("q", e.target.value)}
+            />
+            <select aria-label="Filter by country" value={country} onChange={(e) => setParam("country", e.target.value)}>
+              <option value="">All countries</option>
+              {countries.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
         </div>
+      </header>
 
-        <input
-          className="search"
-          aria-label="Search freelancers"
-          placeholder="Search by name, skill or country"
-          value={q}
-          onChange={(e) => setParam("q", e.target.value)}
-        />
-        {error && <div className="notice bad">{error}</div>}
-        {loading ? (
-          <p>Loading...</p>
-        ) : shown.length === 0 ? (
-          <div className="muted">
-            {cat || q.trim() ? (
-              <>
-                <p>
-                  No freelancers match
-                  {cat ? ` in ${CATEGORY_LABEL[cat]}` : ""}
-                  {q.trim() ? ` for "${q.trim()}"` : ""} yet.
-                </p>
-                <button type="button" className="chip" onClick={clearFilters}>
-                  Show all freelancers
-                </button>
-              </>
+      <section className="section fl-body">
+        <div className="container fl-layout">
+          <nav className="fl-cats" aria-label="Filter by category">
+            {chips.map((c) => (
+              <button
+                type="button"
+                key={c.value}
+                className={"fl-cat" + (cat === c.value ? " is-on" : "")}
+                aria-pressed={cat === c.value}
+                onClick={() => setParam("category", c.value)}
+              >
+                <span>{c.value ? c.label : "All categories"}</span>
+                {!loading && <small>{c.value ? counts[c.value] || 0 : people.length}</small>}
+              </button>
+            ))}
+          </nav>
+
+          <div className="fl-results">
+            <div className="fl-bar">
+              <p aria-live="polite">
+                {!loading && `${shown.length} ${shown.length === 1 ? "freelancer" : "freelancers"}`}
+                {filtering && <> <button type="button" className="link-btn" onClick={clearFilters}>Clear filters</button></>}
+              </p>
+              <select aria-label="Sort freelancers" value={sort} onChange={(e) => setParam("sort", e.target.value)}>
+                <option value="new">Newest first</option>
+                <option value="old">Oldest first</option>
+                <option value="az">Name A to Z</option>
+              </select>
+            </div>
+
+            {error && <div className="notice bad">{error}</div>}
+            {loading ? (
+              <p>Loading...</p>
+            ) : shown.length === 0 ? (
+              <p className="fl-empty">
+                {filtering ? "No freelancers match these filters. Clear them to see everyone." : "No freelancers to show yet."}
+              </p>
             ) : (
-              <p>No freelancers to show yet.</p>
+              <div className="fl-grid">
+                {shown.map((p) => (
+                  <article className="fl-card" key={p.id}>
+                    <div className="fl-face">
+                      <Avatar path={p.avatar_path} name={p.full_name} size={80} />
+                    </div>
+                    <h2>{p.full_name || "Freelancer"}</h2>
+                    <p className="fl-headline">{p.headline}</p>
+                    <p className="fl-meta">{CATEGORY_LABEL[p.category]}</p>
+                    {p.country && <p className="fl-meta">{p.country}</p>}
+                    {p.skills?.length > 0 && (
+                      <div className="fl-skills">
+                        {p.skills.slice(0, 4).map((s, i) => (
+                          <span className="skill" key={i}>{s}</span>
+                        ))}
+                        {p.skills.length > 4 && <span className="skill">+{p.skills.length - 4}</span>}
+                      </div>
+                    )}
+                    <Link className="btn fl-link" to={`/freelancers/${p.id}`}>View profile</Link>
+                  </article>
+                ))}
+              </div>
             )}
           </div>
-        ) : (
-          <>
-            <p className="muted" aria-live="polite">
-              Showing {shown.length} {shown.length === 1 ? "freelancer" : "freelancers"}
-              {cat ? ` in ${CATEGORY_LABEL[cat]}` : ""}
-            </p>
-            <div className="grid fl-grid">
-              {shown.map((p) => (
-                <article className="card fl-card" key={p.id}>
-                  <div className="card-head">
-                    <Avatar path={p.avatar_path} name={p.full_name} size={56} />
-                    <div>
-                      <h3>{p.full_name || "Freelancer"}</h3>
-                      {p.country && <span className="muted">{p.country}</span>}
-                    </div>
-                  </div>
-                  <p className="fl-headline">{p.headline}</p>
-                  {p.category && <p className="muted">{CATEGORY_LABEL[p.category]}</p>}
-                  {p.skills?.length > 0 && (
-                    <div>
-                      {p.skills.slice(0, 5).map((s, i) => (
-                        <span className="skill" key={i}>{s}</span>
-                      ))}
-                    </div>
-                  )}
-                  <Link className="btn btn-outline fl-link" to={`/freelancers/${p.id}`}>View profile</Link>
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

@@ -101,3 +101,16 @@
   .jd-posted { width: 100%; }
   .jd-desc, .jd-side { padding: 20px 16px; }
 }
+
+/* ---------- Jobs page polish ---------- */
+.jb-hero { padding: 48px 0 56px; background: radial-gradient(480px 240px at 90% 0%, rgba(255, 176, 46, 0.22), transparent 70%), var(--blue-tint); }
+.jb-search { background: #fff; padding: 8px; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 10px 28px rgba(15, 27, 61, 0.08); }
+.jb-search input { border-color: transparent; margin: 0; }
+.jb-toolbar { margin-top: -52px; position: relative; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.jb-card { padding: 22px 24px; border-left: 4px solid transparent; }
+.jb-card:hover { border-left-color: var(--amber); }
+@media (max-width: 640px) {
+  .jb-search { padding: 0; background: transparent; border: 0; box-shadow: none; }
+  .jb-search input { border-color: var(--line); }
+  .jb-search .btn { width: 100%; }
+}
