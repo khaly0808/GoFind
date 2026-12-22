@@ -1,12 +1,147 @@
-.pf-header { display: flex; align-items: flex-start; gap: 24px; border-top: 6px solid var(--blue); }
-.pf-who { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.pf-who h1 { font-size: 1.8rem; margin: 0 0 4px; }
-.pf-who p { margin: 0 0 4px; }
-.pf-headline { font-size: 1.1rem; color: var(--ink); }
-.pf-action { margin-top: 14px; }
-.pf-bio { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* ================= Public profile (freelancer, career seeker, employer, client) ================= */
+.pf { padding-top: 24px; }
+.pf-wrap { max-width: 1040px; }
+.pf-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; font-weight: 600; text-decoration: none; }
+.pf-back:hover { text-decoration: underline; }
+
+/* ---------- hero ---------- */
+.pf-hero {
+  margin-bottom: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.pf-banner {
+  height: 120px;
+  background:
+    radial-gradient(420px 160px at 85% 0%, rgba(255, 176, 46, 0.28), transparent 70%),
+    linear-gradient(160deg, #0f1b3d 0%, #1a2f8f 60%, #214be8 100%);
+}
+.pf-hero-body { padding: 0 28px 26px; }
+.pf-avatar {
+  display: inline-flex;
+  margin-top: -56px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 5px var(--white);
+}
+.pf-hero h1 { margin: 14px 0 2px; font-size: 1.9rem; overflow-wrap: anywhere; }
+.pf-headline { margin: 0 0 12px; font-size: 1.1rem; color: var(--ink); }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.pf-chip--role { background: var(--blue-tint); border-color: transparent; color: var(--blue); font-weight: 600; }
+.pf-actions { margin-top: 18px; }
+.pf-actions:empty { display: none; }
+
+/* ---------- layout ---------- */
+.pf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.pf-main, .pf-side { display: grid; gap: 20px; min-width: 0; }
+.pf-side { position: sticky; top: 92px; }
+
+.pf-card { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.pf-card h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.pf-bio { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; color: var(--ink); }
+.pf-empty { margin: 0; color: var(--text); }
+.pf-empty--box { padding: 20px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; background: var(--white); }
+
+/* ---------- details and skills ---------- */
+.pf-facts { margin: 0; display: grid; gap: 14px; }
+.pf-facts dt { font-size: 0.85rem; color: #64748b; }
+.pf-facts dd { margin: 2px 0 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.pf-skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-skill { padding: 5px 13px; border-radius: 999px; background: var(--blue-tint); color: var(--ink); font-size: 0.9rem; }
+
+/* ---------- experience timeline ---------- */
+.pf-timeline { display: grid; gap: 4px; }
+.pf-entry { position: relative; padding: 0 0 22px 24px; border-left: 2px solid var(--blue-tint); margin-left: 6px; overflow-wrap: anywhere; }
+.pf-entry:last-child { padding-bottom: 0; }
+.pf-entry::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--white);
+}
+.pf-entry h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.pf-entry-meta { margin: 0 0 6px; color: var(--text); font-size: 0.92rem; }
+.pf-entry-text { margin: 0; color: var(--ink); line-height: 1.6; white-space: pre-wrap; }
+
+/* ---------- portfolio ---------- */
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.pf-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--white); }
+.pf-tile-media { aspect-ratio: 4 / 3; background: var(--blue-tint); overflow: hidden; }
+.pf-tile-media > * { display: block; width: 100%; height: 100%; }
+.pf-tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-tile-body { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.pf-tile-body h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.pf-tile-body p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pf-tile-links { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 600; font-size: 0.92rem; }
+
+/* ---------- employer opportunities ---------- */
+.pf-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pf-job {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.pf-job:hover { border-color: var(--blue); background: var(--bg); }
+.pf-job-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.pf-job-main strong { overflow-wrap: anywhere; }
+.pf-job-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-job-tags span { padding: 1px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; }
+.pf-job-go { flex: none; color: var(--blue); font-weight: 600; }
+
+/* ---------- not found ---------- */
+.pf-state { text-align: center; padding: 40px 24px; }
+.pf-state h1 { margin: 0 0 8px; font-size: 1.5rem; }
+.pf-state p { margin: 0 0 18px; color: var(--text); }
+
+/* ================= tablet and phone ================= */
+@media (max-width: 880px) {
+  .pf-grid { grid-template-columns: minmax(0, 1fr); }
+  .pf-side { position: static; order: -1; }
+}
 
 @media (max-width: 640px) {
-  .pf-header { flex-direction: column; align-items: center; text-align: center; }
-  .pf-who { width: 100%; }
+  .pf { padding-top: 16px; }
+  .pf-banner { height: 96px; }
+  .pf-hero-body { padding: 0 18px 22px; }
+  .pf-avatar { margin-top: -48px; }
+  .pf-hero h1 { font-size: 1.55rem; }
+  .pf-actions .btn { width: 100%; text-align: center; }
+  .pf-card { padding: 20px 16px; }
+  .pf-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+
+@media (max-width: 420px) {
+  .pf-tiles { grid-template-columns: minmax(0, 1fr); }
 }

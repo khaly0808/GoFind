@@ -6,129 +6,285 @@ import { imageUrl } from "../components/PortfolioEditor";
 import ZoomImage from "../components/ZoomImage";
 import Avatar from "../components/Avatar";
 import { CATEGORY_LABEL } from "../data/categories";
-import "./dashboard.css";
 import "./profile.css";
+
 const LOOKING_LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
+const ROLE_LABEL = { freelancer: "Freelancer", jobseeker: "Career Seeker", employer: "Employer", client: "Client" };
+
+const empty = { data: [] };
 
 export default function FreelancerProfile() {
   const { id } = useParams();
   const [state, setState] = useState({ loading: true });
 
   useEffect(() => {
+    let off = false;
+    setState({ loading: true });
     (async () => {
-const { data: p } = await supabase
-  .from("profiles")
-  .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website")
-  .eq("id", id)
-  .in("role", ["freelancer", "jobseeker", "employer", "client"])
-  .maybeSingle();
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website")
+        .eq("id", id)
+        .in("role", ["freelancer", "jobseeker", "employer", "client"])
+        .maybeSingle();
+      if (off) return;
       if (!p) {
         setState({ loading: false, p: null });
         return;
       }
-      const [pf, ex] = await Promise.all([
-        supabase.from("portfolio_items").select("*").eq("freelancer_id", id).order("created_at", { ascending: false }),
-        supabase.from("experience").select("*").eq("freelancer_id", id).order("start_year", { ascending: false }),
+      const isCompany = p.role === "employer" || p.role === "client";
+      const [pf, ex, jb] = await Promise.all([
+        isCompany
+          ? empty
+          : supabase.from("portfolio_items").select("*").eq("freelancer_id", id).order("created_at", { ascending: false }),
+        isCompany
+          ? empty
+          : supabase.from("experience").select("*").eq("freelancer_id", id).order("start_year", { ascending: false }),
+        p.role === "employer"
+          ? supabase
+              .from("jobs")
+              .select("id,title,job_type,location,is_remote,created_at")
+              .eq("employer_id", id)
+              .eq("status", "approved")
+              .order("created_at", { ascending: false })
+          : empty,
       ]);
-      setState({ loading: false, p, portfolio: pf.data || [], experience: ex.data || [] });
+      if (off) return;
+      setState({
+        loading: false,
+        p,
+        portfolio: pf.data || [],
+        experience: ex.data || [],
+        jobs: jb.data || [],
+      });
     })();
+    return () => {
+      off = true;
+    };
   }, [id]);
 
   if (state.loading) return <p className="container section">Loading...</p>;
   if (!state.p)
     return (
-      <p className="container section">
-        This profile is not available. <Link to="/freelancers">Back to freelancers</Link>
-      </p>
+      <section className="section pf">
+        <div className="container pf-wrap">
+          <div className="pf-card pf-state">
+            <h1>This profile is not available</h1>
+            <p>It may have been removed, or you may not have access to it.</p>
+            <Link className="btn" to="/freelancers">Browse freelancers</Link>
+          </div>
+        </div>
+      </section>
     );
 
-  const { p, portfolio, experience } = state;
+  const { p, portfolio, experience, jobs } = state;
   const isSeeker = p.role === "jobseeker";
   const isCompany = p.role === "employer" || p.role === "client";
-  const fallbackName = isSeeker ? "Career Seeker" : p.role === "employer" ? "Employer" : p.role === "client" ? "Client" : "Freelancer";
-  const name = (isCompany && p.company_name) || p.full_name || fallbackName;
+  const roleLabel = ROLE_LABEL[p.role] || "Member";
+  const name = (isCompany && p.company_name) || p.full_name || roleLabel;
+  const headline = isCompany ? p.industry : p.headline;
+  const safeSite = p.website && /^https?:\/\//i.test(p.website) ? p.website : "";
+  let siteLabel = safeSite;
+  try {
+    siteLabel = new URL(safeSite).hostname.replace(/^www\./, "");
+  } catch {
+    /* keep the full address */
+  }
+
+  const facts = [
+    { label: "Account", value: roleLabel },
+    !isCompany && p.category && { label: "Category", value: CATEGORY_LABEL[p.category] },
+    isCompany && p.industry && { label: "Industry", value: p.industry },
+    p.country && { label: "Location", value: p.country },
+    isCompany && p.company_name && p.full_name && { label: "Represented by", value: p.full_name },
+  ].filter(Boolean);
+
+  const nothingToShow = !isCompany && experience.length === 0 && portfolio.length === 0;
 
   return (
-    <section className="section db">
-      <div className="container">
-        {!isSeeker && !isCompany && <Link to="/freelancers">Back to all freelancers</Link>}
+    <section className="section pf">
+      <div className="container pf-wrap">
+        {!isSeeker && !isCompany && (
+          <Link to="/freelancers" className="pf-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            All freelancers
+          </Link>
+        )}
 
-        <header className="db-card pf-header">
-          <Avatar path={p.avatar_path} name={name} size={112} zoom />
-          <div className="pf-who">
+        <header className="pf-hero">
+          <div className="pf-banner" aria-hidden="true" />
+          <div className="pf-hero-body">
+            <span className="pf-avatar">
+              <Avatar path={p.avatar_path} name={name} size={112} zoom />
+            </span>
             <h1>{name}</h1>
-            {isCompany && p.company_name && p.full_name && (
-  <p className="pf-headline"><strong>{p.full_name}</strong></p>
-)}
-            {(isCompany ? p.industry : p.headline) && <p className="pf-headline">{isCompany ? p.industry : p.headline}</p>}
-            <p className="muted">
-              {[isCompany ? fallbackName : CATEGORY_LABEL[p.category], p.country].filter(Boolean).join(", ")}
-            </p>
-            {p.looking_for?.length > 0 && (
-              <p className="muted">Looking for: {p.looking_for.map((v) => LOOKING_LABEL[v]).join(", ")}</p>
-            )}
-            {isCompany ? (
-              p.website && /^https?:\/\//i.test(p.website) && (
-                <p><a href={p.website} target="_blank" rel="noopener noreferrer nofollow">Visit website</a></p>
-              )
-            ) : (
-              <div className="pf-action">
+            {headline && <p className="pf-headline">{headline}</p>}
+            <div className="pf-chips">
+              <span className="pf-chip pf-chip--role">{roleLabel}</span>
+              {!isCompany && p.category && <span className="pf-chip">{CATEGORY_LABEL[p.category]}</span>}
+              {p.country && (
+                <span className="pf-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
+                    <circle cx="12" cy="9.5" r="2.5" />
+                  </svg>
+                  {p.country}
+                </span>
+              )}
+            </div>
+            <div className="pf-actions">
+              {isCompany ? (
+                safeSite && (
+                  <a className="btn btn-outline" href={safeSite} target="_blank" rel="noopener noreferrer nofollow">
+                    Visit website
+                  </a>
+                )
+              ) : (
                 <MessageButton freelancerId={p.id} />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </header>
-{isCompany && !p.bio && (
-  <div className="db-card">
-    <h2>About</h2>
-    <p className="db-empty">No description added yet.</p>
-  </div>
-)}
-        {(p.bio || p.skills?.length > 0) && (
-          <div className="db-card">
-            <h2>About</h2>
-            {p.bio && <p className="pf-bio">{p.bio}</p>}
-            {p.skills?.length > 0 && (
-              <div>{p.skills.map((s, i) => <span className="skill" key={i}>{s}</span>)}</div>
+
+        <div className="pf-grid">
+          <div className="pf-main">
+            <section className="pf-card">
+              <h2>{isCompany ? "About the company" : "About"}</h2>
+              {p.bio ? (
+                <p className="pf-bio">{p.bio}</p>
+              ) : (
+                <p className="pf-empty">
+                  {isCompany ? "No description added yet." : "This member has not written an introduction yet."}
+                </p>
+              )}
+            </section>
+
+            {p.role === "employer" && (
+              <section className="pf-card">
+                <h2>Open opportunities</h2>
+                {jobs.length === 0 ? (
+                  <p className="pf-empty">No opportunities are open right now.</p>
+                ) : (
+                  <ul className="pf-jobs">
+                    {jobs.map((j) => (
+                      <li key={j.id}>
+                        <Link to={`/jobs/${j.id}`} className="pf-job">
+                          <span className="pf-job-main">
+                            <strong>{j.title}</strong>
+                            <span className="pf-job-tags">
+                              {LOOKING_LABEL[j.job_type] && <span>{LOOKING_LABEL[j.job_type]}</span>}
+                              {j.location && <span>{j.location}</span>}
+                              {j.is_remote && <span>Remote</span>}
+                            </span>
+                          </span>
+                          <span className="pf-job-go">View</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+
+            {experience.length > 0 && (
+              <section className="pf-card">
+                <h2>Professional experience</h2>
+                <div className="pf-timeline">
+                  {experience.map((x) => (
+                    <div className="pf-entry" key={x.id}>
+                      <h3>{x.role_title}</h3>
+                      <p className="pf-entry-meta">
+                        {x.company}, {x.start_year} to {x.end_year || "present"}
+                      </p>
+                      {x.description && <p className="pf-entry-text">{x.description}</p>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {portfolio.length > 0 && (
+              <section className="pf-card">
+                <h2>Portfolio</h2>
+                <div className="pf-tiles">
+                  {portfolio.map((i) => (
+                    <article className="pf-tile" key={i.id}>
+                      {i.image_path && (
+                        <div className="pf-tile-media">
+                          <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />
+                        </div>
+                      )}
+                      <div className="pf-tile-body">
+                        <h3>{i.title}</h3>
+                        {i.description && <p>{i.description}</p>}
+                        {(i.file_path || i.link_url) && (
+                          <div className="pf-tile-links">
+                            {i.file_path && (
+                              <a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF</a>
+                            )}
+                            {i.link_url && (
+                              <a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project</a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {nothingToShow && (
+              <p className="pf-empty pf-empty--box">No experience or portfolio items added yet.</p>
             )}
           </div>
-        )}
 
-        {experience.length > 0 && (
-          <div className="db-card">
-            <h2>Professional experience</h2>
-            <div className="db-timeline">
-              {experience.map((x) => (
-                <div className="db-entry" key={x.id}>
-                  <h3>{x.role_title}</h3>
-                  <p className="muted">{x.company}, {x.start_year} to {x.end_year || "present"}</p>
-                  {x.description && <p>{x.description}</p>}
+          <aside className="pf-side">
+            <section className="pf-card">
+              <h2>Details</h2>
+              <dl className="pf-facts">
+                {facts.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+                {isCompany && safeSite && (
+                  <div>
+                    <dt>Website</dt>
+                    <dd>
+                      <a href={safeSite} target="_blank" rel="noopener noreferrer nofollow">{siteLabel}</a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+
+            {p.looking_for?.length > 0 && (
+              <section className="pf-card">
+                <h2>Looking for</h2>
+                <div className="pf-skills">
+                  {p.looking_for.map((v) => (
+                    <span className="pf-skill" key={v}>{LOOKING_LABEL[v] || v}</span>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              </section>
+            )}
 
-        {portfolio.length > 0 && (
-          <div className="db-card">
-            <h2>Portfolio</h2>
-            <div className="grid">
-              {portfolio.map((i) => (
-                <div className="card" key={i.id}>
-                  {i.image_path && <ZoomImage src={imageUrl(i.image_path)} alt={i.title} />}
-                  <h3>{i.title}</h3>
-                  {i.description && <p>{i.description}</p>}
-                  {i.file_path && <p><a href={imageUrl(i.file_path)} target="_blank" rel="noopener noreferrer">Open PDF</a></p>}
-                  {i.link_url && <p><a href={i.link_url} target="_blank" rel="noopener noreferrer nofollow">View project</a></p>}
+            {p.skills?.length > 0 && (
+              <section className="pf-card">
+                <h2>Skills</h2>
+                <div className="pf-skills">
+                  {p.skills.map((s, i) => (
+                    <span className="pf-skill" key={i}>{s}</span>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {!isCompany && experience.length === 0 && portfolio.length === 0 && (
-          <p className="db-empty">No experience or portfolio items added yet.</p>
-        )}
+              </section>
+            )}
+          </aside>
+        </div>
       </div>
     </section>
   );
