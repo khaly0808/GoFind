@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
+import "./post-job.css";
+
+const TYPES = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
 
 export default function PostJob() {
   const { session } = useAuth();
@@ -53,50 +56,83 @@ export default function PostJob() {
   };
 
   return (
-    <section className="section">
-      <div className="container narrow">
-        <h1>Post an opportunity</h1>
-        <form onSubmit={submit} className="form">
-          <label>
-            Company / organisation
-            <input name="company_name" value={form.company_name} onChange={update} required maxLength={150} />
-          </label>
-          <label>
-            Job title
-            <input name="title" value={form.title} onChange={update} required minLength={3} maxLength={150} />
-          </label>
-          <label>
-            Type
-            <select name="job_type" value={form.job_type} onChange={update}>
-              <option value="full_time">Full-time</option>
-              <option value="part_time">Part-time</option>
-              <option value="contract">Contract</option>
-              <option value="internship">Internship</option>
-            </select>
-          </label>
-          <label>
-            Location
-            <input
-              name="location"
-              value={form.location}
-              onChange={update}
-              required
-              maxLength={150}
-              placeholder="e.g. Lagos, Nigeria"
-            />
-          </label>
-          <label className="check">
-            <input type="checkbox" name="is_remote" checked={form.is_remote} onChange={update} />
-            Remote friendly
-          </label>
-          <label>
-            Description
-            <textarea name="description" value={form.description} onChange={update} required rows={8} maxLength={5000} />
-          </label>
+    <div className="pj">
+      <header className="pj-hero">
+        <div className="container">
+          <h1>Post an opportunity</h1>
+          <p>Tell us about the role. We review every post before it goes live.</p>
+        </div>
+      </header>
+
+      <div className="container pj-layout">
+        <form onSubmit={submit} className="pj-form">
+          <fieldset>
+            <legend>The role</legend>
+            <label>
+              Company / organisation
+              <input name="company_name" value={form.company_name} onChange={update} required maxLength={150} />
+            </label>
+            <label>
+              Job title
+              <input name="title" value={form.title} onChange={update} required minLength={3} maxLength={150} placeholder="e.g. Front desk attendant" />
+            </label>
+            <div className="pj-types" role="radiogroup" aria-label="Job type">
+              {Object.entries(TYPES).map(([value, label]) => (
+                <label key={value} className={form.job_type === value ? "is-on" : ""}>
+                  <input type="radio" name="job_type" value={value} checked={form.job_type === value} onChange={update} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Location</legend>
+            <label>
+              City and country
+              <input name="location" value={form.location} onChange={update} required maxLength={150} placeholder="e.g. Lagos, Nigeria" />
+            </label>
+            <label className="pj-check">
+              <input type="checkbox" name="is_remote" checked={form.is_remote} onChange={update} />
+              Remote friendly
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Description</legend>
+            <label>
+              Responsibilities, requirements and how you work
+              <textarea name="description" value={form.description} onChange={update} required rows={10} maxLength={5000} />
+            </label>
+            <small className="pj-count">{form.description.length} / 5000</small>
+          </fieldset>
+
+          {error && <div className="notice bad" role="alert">{error}</div>}
           <button className="btn" disabled={busy}>{busy ? "Submitting..." : "Submit for approval"}</button>
-          {error && <div className="notice bad">{error}</div>}
         </form>
+
+        <aside className="pj-side">
+          <div className="pj-preview">
+            <h2>Preview</h2>
+            <h3>{form.title || "Job title"}</h3>
+            <p>{form.company_name || "Company name"}</p>
+            <p className="pj-excerpt">{form.description || "Your description will appear here."}</p>
+            <div className="pj-tags">
+              <span>{TYPES[form.job_type]}</span>
+              <span>{form.location || "Location"}</span>
+              {form.is_remote && <span>Remote</span>}
+            </div>
+          </div>
+          <div className="pj-tips">
+            <h2>A strong post</h2>
+            <ul>
+              <li>Uses a clear, specific job title.</li>
+              <li>Lists the main duties and must-have skills.</li>
+              <li>Says how and by when you expect people to work.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
-    </section>
+    </div>
   );
 }
