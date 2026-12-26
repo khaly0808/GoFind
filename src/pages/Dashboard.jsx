@@ -84,7 +84,11 @@ function Shell({ profile, tabs, tab, onTab, action, notice, children }) {
     ? [profile.company_name ? profile.full_name : null, ROLE_LABEL[profile.role]]
         .filter(Boolean)
         .join(", ")
-    : profile.headline || ROLE_LABEL[profile.role];
+    : profile.headline || "";
+  // Members see "Freelancer, Nigeria"; companies see their country
+  const place = isCompany
+    ? profile.country || ""
+    : [ROLE_LABEL[profile.role], profile.country].filter(Boolean).join(", ");
   const current = tabs.find((t) => t.key === tab) || tabs[0];
 
   return (
@@ -97,7 +101,18 @@ function Shell({ profile, tabs, tab, onTab, action, notice, children }) {
             </span>
             <div className="dx-id-text">
               <strong>{displayName}</strong>
-              <span>{sub}</span>
+              {sub && <span>{sub}</span>}
+              {place && (
+                <span className="dx-loc">
+                  {profile.country && (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
+                      <circle cx="12" cy="9.5" r="2.5" />
+                    </svg>
+                  )}
+                  {place}
+                </span>
+              )}
             </div>
           </div>
           <nav className="dx-nav" aria-label="Dashboard sections">
@@ -214,10 +229,10 @@ function EmployerDashboard({ profile, userId }) {
       {tab === "overview" && (
         <>
           <div className="dx-stats">
-            <Stat icon="briefcase" value={live} label="Live opportunities" hint={awaitingApproval ? `${awaitingApproval} awaiting approval` : "Visible on the site"} />
-            <Stat icon="users" value={apps.length} label="Total applicants" hint={`Across ${jobs.length} ${jobs.length === 1 ? "opportunity" : "opportunities"}`} />
-            <Stat icon="clock" value={pendingApps.length} label="Waiting for your reply" hint={pendingApps.length ? "Needs your attention" : "You are all caught up"} />
-            <Stat icon="check" value={accepted} label="Accepted" hint="Applicants you said yes to" />
+            <Stat icon="briefcase" value={live} label="Live opportunities" hint={awaitingApproval ? `${awaitingApproval} awaiting approval` : live ? "Visible on the site" : "Nothing live yet"} onClick={() => go("opportunities")} />
+            <Stat icon="users" value={apps.length} label="Total applicants" hint={jobs.length ? `Across ${jobs.length} ${jobs.length === 1 ? "opportunity" : "opportunities"}` : "No opportunities yet"} onClick={() => go("applicants")} />
+            <Stat icon="clock" value={pendingApps.length} label="Waiting for your reply" hint={pendingApps.length ? "Needs your attention" : "You are all caught up"} onClick={() => go("applicants", { status: "pending" })} />
+            <Stat icon="check" value={accepted} label="Accepted" hint={accepted ? "Applicants you said yes to" : "No one accepted yet"} onClick={() => go("applicants", { status: "accepted" })} />
           </div>
 
           <div className="dx-two">
@@ -477,6 +492,29 @@ function ApplicantRow({ a, jobTitle, onStatusChange }) {
 function ClientDashboard({ profile, userId }) {
   const KEYS = ["overview", "profile"];
   const { tab, go } = useDashTabs(KEYS, "overview");
+  const [convs, setConvs] = useState(null);
+  const [pool, setPool] = useState(null);
+
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("my_conversations").then(({ data }) => {
+      if (!off) setConvs(data || []);
+    });
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "freelancer")
+      .not("headline", "is", null)
+      .then(({ count }) => {
+        if (!off) setPool(count ?? 0);
+      });
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  const talking = convs ? convs.length : 0;
+  const unread = convs ? convs.filter((c) => c.unread > 0).length : 0;
 
   const tabs = [
     { key: "overview", label: "Overview", icon: "home", title: `Welcome back, ${firstName(profile)}`, subtitle: "Find the right freelancer and start a conversation." },
@@ -500,23 +538,26 @@ function ClientDashboard({ profile, userId }) {
     >
       {tab === "overview" && (
         <>
-          <div className="db-card dx-hire">
-            <div>
-              <h2>Hire a freelancer</h2>
-              <p>
-                Browse skilled freelancers, review their experience and portfolio,
-                then choose Message on a profile to get in touch.
-              </p>
-            </div>
-            <div className="dx-hire-actions">
-              <Link className="btn" to="/freelancers">Browse freelancers</Link>
-              <Link className="btn btn-outline" to="/messages">Open messages</Link>
-            </div>
+          <div className="dx-stats dx-stats--three">
+            <Stat icon="send" value={convs ? talking : "-"} label="Conversations" hint={talking ? "People you have messaged" : "No conversations yet"} to="/messages" />
+            <Stat icon="clock" value={convs ? unread : "-"} label="Unread" hint={unread ? "Waiting for you in Messages" : "You are all caught up"} to="/messages" />
+            <Stat icon="users" value={pool === null ? "-" : pool} label="Freelancers to hire" hint="Listed on GoFind" to="/freelancers" />
           </div>
-          <div className="dx-two dx-two--even">
+
+          <div className="dx-two">
             <Completeness items={completeness} onFix={() => go("profile")} />
-            <ReferralBox code={profile.referral_code} />
+            <div className="db-card">
+              <h2>Quick actions</h2>
+              <p className="muted dx-qa-hint">Open a freelancer's profile and choose Message to start a conversation.</p>
+              <ul className="dx-actions">
+                <li><ActionRow icon="search" label="Browse freelancers" to="/freelancers" /></li>
+                <li><ActionRow icon="send" label="Open messages" to="/messages" /></li>
+                <li><ActionRow icon="user" label="Update your details" onClick={() => go("profile")} /></li>
+              </ul>
+            </div>
           </div>
+
+          <ReferralBox code={profile.referral_code} />
         </>
       )}
 
@@ -641,9 +682,9 @@ function MemberDashboard({ profile, userId, isSeeker }) {
       {tab === "overview" && (
         <>
           <div className="dx-stats dx-stats--three">
-            <Stat icon="send" value={apps.length} label="Applications sent" hint={apps.length ? "Since you joined" : "Nothing sent yet"} />
-            <Stat icon="clock" value={waiting} label="Waiting for a reply" hint="Employers are reviewing" />
-            <Stat icon="check" value={accepted} label="Accepted" hint="Employers who said yes" />
+            <Stat icon="send" value={apps.length} label="Applications sent" hint={apps.length ? "All applications so far" : "Nothing sent yet"} onClick={() => go("applications")} />
+            <Stat icon="clock" value={waiting} label="Waiting for a reply" hint={waiting ? "Employers are reviewing" : "Nothing pending"} onClick={() => go("applications")} />
+            <Stat icon="check" value={accepted} label="Accepted" hint={accepted ? "Employers who said yes" : "No acceptances yet"} onClick={() => go("applications")} />
           </div>
 
           <div className="dx-two">
@@ -651,10 +692,10 @@ function MemberDashboard({ profile, userId, isSeeker }) {
             <div className="db-card">
               <h2>Quick actions</h2>
               <ul className="dx-actions">
-                <li><Link to="/jobs">Browse opportunities</Link></li>
-                <li><button type="button" className="link-btn" onClick={() => go("experience")}>Add work experience</button></li>
-                <li><button type="button" className="link-btn" onClick={() => go("portfolio")}>{isSeeker ? "Add a certificate or project" : "Add a portfolio item"}</button></li>
-                <li><Link to="/messages">Open messages</Link></li>
+                <li><ActionRow icon="search" label="Browse opportunities" to="/jobs" /></li>
+                <li><ActionRow icon="doc" label="Add work experience" onClick={() => go("experience")} /></li>
+                <li><ActionRow icon="image" label={isSeeker ? "Add a certificate or project" : "Add a portfolio item"} onClick={() => go("portfolio")} /></li>
+                <li><ActionRow icon="send" label="Open messages" to="/messages" /></li>
               </ul>
             </div>
           </div>
@@ -777,6 +818,23 @@ function MemberDashboard({ profile, userId, isSeeker }) {
 /* Small shared pieces                                                  */
 /* ------------------------------------------------------------------ */
 
+function ActionRow({ icon, label, to, onClick }) {
+  const body = (
+    <>
+      <span className="dx-action-ico" aria-hidden="true"><Icon name={icon} /></span>
+      <span>{label}</span>
+      <svg className="dx-action-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </>
+  );
+  return to ? (
+    <Link className="dx-action" to={to}>{body}</Link>
+  ) : (
+    <button type="button" className="dx-action" onClick={onClick}>{body}</button>
+  );
+}
+
 function PhotoCard({ title }) {
   return (
     <div className="db-card">
@@ -786,23 +844,30 @@ function PhotoCard({ title }) {
   );
 }
 
-function Stat({ icon, value, label, hint }) {
-  return (
-    <div className="dx-stat">
+function Stat({ icon, value, label, hint, to, onClick }) {
+  const inner = (
+    <>
       <span className="dx-stat-ico" aria-hidden="true"><Icon name={icon} /></span>
       <div>
         <div className="dx-stat-value">{value}</div>
         <div className="dx-stat-label">{label}</div>
         {hint && <div className="dx-stat-hint">{hint}</div>}
       </div>
-    </div>
+      {(to || onClick) && (
+        <svg className="dx-stat-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      )}
+    </>
   );
+  if (to) return <Link className="dx-stat dx-stat--link" to={to}>{inner}</Link>;
+  if (onClick) return <button type="button" className="dx-stat dx-stat--link" onClick={onClick}>{inner}</button>;
+  return <div className="dx-stat">{inner}</div>;
 }
 
 function Completeness({ items, onFix }) {
   const done = items.filter((i) => i.done).length;
   const pct = Math.round((done / items.length) * 100);
-  const missing = items.filter((i) => !i.done);
   return (
     <div className="db-card">
       <div className="db-title">
@@ -819,20 +884,23 @@ function Completeness({ items, onFix }) {
       >
         <span style={{ width: `${pct}%` }} />
       </div>
-      {missing.length === 0 ? (
-        <p className="muted dx-gap">Your profile is complete.</p>
-      ) : (
-        <>
-          <p className="muted dx-gap">Add these to stand out:</p>
-          <div className="dx-todos">
-            {missing.map((m) => (
-              <button type="button" key={m.label} className="dx-todo" onClick={onFix}>
-                {m.label}
+      <p className="muted dx-gap">
+        {pct === 100 ? "Your profile is complete." : `${items.length - done} to go. Add these to stand out.`}
+      </p>
+      <ul className="dx-checklist">
+        {items.map((i) => (
+          <li key={i.label} className={i.done ? "is-done" : ""}>
+            <span className="dx-tick" aria-hidden="true">{i.done && <Icon name="check" />}</span>
+            {i.done ? (
+              <span>{i.label}</span>
+            ) : (
+              <button type="button" className="dx-todo-link" onClick={onFix}>
+                {i.label} <small>Add</small>
               </button>
-            ))}
-          </div>
-        </>
-      )}
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -909,6 +977,12 @@ const ICONS = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.3-4.3" />
     </>
   ),
 };

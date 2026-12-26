@@ -1,0 +1,3 @@
+/* Keep the header call-to-action ("Post a job", "Sign up") on one line */
+.site-header .gfm-cta,
+.gfm-nav-utility .gfm-cta { white-space: nowrap; }
