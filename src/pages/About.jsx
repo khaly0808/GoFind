@@ -42,7 +42,7 @@ const VALUES = [
   { title: "Free to join", text: "Creating an account costs nothing." },
   { title: "Open to everyone", text: "Every kind of skill and every career stage is welcome, from first internship to experienced professional." },
   { title: "Simple by design", text: "Clear profiles, clear listings, and a straightforward way to apply." },
-  { title: "Reviewed listings", text: "Every opportunity is reviewed by our team before it goes live." },
+  { title: "Reviewed listings", text: "Every opportunity is checked for credibility before it goes live." },
 ];
 
 const SIDES = [
@@ -73,6 +73,21 @@ export default function About() {
           />
         </div>
       </header>
+
+      <section className="container co-block co-story">
+        <div>
+          <h2>Why I started GoFind</h2>
+          <p>I kept running into problems with freelancing platforms, especially in how they served the people using them. While job hunting I had good experiences on some sites, but the experience still left me wanting more.</p>
+          <p>So I asked: what if there were one platform for everyone, where job seekers, freelancers, employers and clients could offer their services and opportunities, talk by message or call, see each other’s work and build trust?</p>
+          <p>That idea became GoFind.</p>
+        </div>
+        <div className="co-founder">
+          <span aria-hidden="true">AJ</span>
+          <strong>Akhalumhe J. Austin</strong>
+          <small>Founder, GoFind</small>
+          <small>Based in Nigeria, open to everyone</small>
+        </div>
+      </section>
 
       <section className="container co-block">
         <h2>Two sides, one desk</h2>

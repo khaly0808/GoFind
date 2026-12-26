@@ -8,7 +8,7 @@ export const SITE_CONTACT = {
   phone: "+2347073644531", // international format, used for the tel: link
   phoneDisplay: "0707 364 4531", // how it is shown on screen
   whatsapp: "", // digits only with country code, e.g. "2347073644531". Shows a WhatsApp button.
-  location: "", // e.g. "Lagos, Nigeria"
+  location: "Nigeria", // e.g. "Lagos, Nigeria"
   hours: "", // e.g. "Monday to Friday, 9am to 5pm"
   responseTime: "", // e.g. "We reply within 2 business days"
 };

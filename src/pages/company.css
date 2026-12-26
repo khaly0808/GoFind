@@ -40,3 +40,11 @@ div.co > section.co-end:last-child { padding-bottom: 56px; }
 @media (max-width: 520px) {
   .co-values { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* founder story */
+.co-story { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.co-story p { line-height: 1.7; }
+.co-founder { display: grid; justify-items: center; gap: 4px; padding: 28px; text-align: center; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: 14px; }
+.co-founder span { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 8px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 24px; font-weight: 700; }
+.co-founder small { color: var(--text); }
+@media (max-width: 760px) { .co-story { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
