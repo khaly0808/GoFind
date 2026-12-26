@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
+import { authState } from "../lib/authState";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import MessageButton from "../components/MessageButton";
@@ -13,6 +14,7 @@ const fmtDate = (iso) =>
 
 export default function JobDetail() {
   const { id } = useParams();
+  const location = useLocation();
   const { session, profile } = useAuth();
   const userId = session?.user?.id;
   const [job, setJob] = useState(null);
@@ -37,6 +39,7 @@ export default function JobDetail() {
       .maybeSingle()
       .then(({ data }) => {
         setJob(data);
+        if (data?.title && window.location.pathname === `/jobs/${id}`) document.title = `${data.title} | GoFind`;
         setLoading(false);
       });
   }, [id]);
@@ -92,7 +95,6 @@ export default function JobDetail() {
     <div className="card" style={{ marginTop: 16 }}>
       {title && <h2 style={{ marginTop: 0 }}>{title}</h2>}
       <p className="muted">Message {job.company_name || "the employer"} directly.</p>
-      <MessageButton freelancerId={job.employer_id} />
       <MessageButton freelancerId={job.employer_id} toEmployer />
     </div>
   );
@@ -135,7 +137,7 @@ export default function JobDetail() {
       <>
         <h2>Apply</h2>
         {!session ? (
-          <p><Link to="/login">Log in</Link> or <Link to="/signup">create a free account</Link> to apply.</p>
+          <p><Link to="/login" state={authState(location)}>Log in</Link> or <Link to="/signup" state={authState(location)}>create a free account</Link> to apply.</p>
         ) : status === "sent" ? (
           <div className="notice ok">Application sent. Good luck!</div>
         ) : (

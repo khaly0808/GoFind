@@ -7,6 +7,7 @@ import "./header-polish.css";
 import "./header-fixes.css";
 import NewsletterForm from "./NewsletterForm";
 import { SITE_CONTACT } from "../data/siteContact";
+import { authState } from "../lib/authState";
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth();
@@ -151,8 +152,8 @@ export default function Layout() {
               </div>
             ) : (
               <div className="gfm-mobile-guest">
-                <NavLink to="/login" onClick={closeAll}>Log in</NavLink>
-                <NavLink to="/signup" className="gfm-cta" onClick={closeAll}>Sign up</NavLink>
+                <NavLink to="/login" state={authState(location)} onClick={closeAll}>Log in</NavLink>
+                <NavLink to="/signup" state={authState(location)} className="gfm-cta" onClick={closeAll}>Sign up</NavLink>
               </div>
             )}
 
@@ -205,8 +206,8 @@ export default function Layout() {
                 </>
               ) : (
                 <div className="gfm-desktop-only" style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <NavLink to="/login">Log in</NavLink>
-                  <NavLink to="/signup" className="gfm-cta">Sign up</NavLink>
+                  <NavLink to="/login" state={authState(location)}>Log in</NavLink>
+                  <NavLink to="/signup" state={authState(location)} className="gfm-cta">Sign up</NavLink>
                 </div>
               )}
             </div>

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation, Link } from "react-router-dom";
+import { afterLogin } from "../lib/authState";
 import { Turnstile } from "@marsidev/react-turnstile";
 import PasswordField from "../components/PasswordField";
 import { supabase } from "../lib/supabase";
@@ -15,6 +16,7 @@ const ROLE_HINTS = {
 export default function Auth({ mode }) {
   const isSignup = mode === "signup";
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const ref = params.get("ref");
 
@@ -68,7 +70,7 @@ const [form, setForm] = useState({
         setMsg("Check your email to confirm your account, then log in.");
         resetCaptcha();
       } else {
-        navigate("/jobs");
+        navigate(afterLogin(location), { replace: true });
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({
@@ -80,7 +82,7 @@ const [form, setForm] = useState({
         setMsg(error.message);
         resetCaptcha();
       } else {
-        navigate("/jobs");
+        navigate(afterLogin(location), { replace: true });
       }
     }
     setBusy(false);
@@ -147,9 +149,9 @@ const [form, setForm] = useState({
         </form>
         <p style={{ marginTop: 16 }}>
           {isSignup ? (
-            <>Already have an account? <Link to="/login">Log in</Link></>
+            <>Already have an account? <Link to="/login" state={location.state}>Log in</Link></>
           ) : (
-            <>New here? <Link to="/signup">Create an account</Link></>
+            <>New here? <Link to="/signup" state={location.state}>Create an account</Link></>
           )}
         </p>
       </div>

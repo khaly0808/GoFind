@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { authState } from "../lib/authState";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 
@@ -8,6 +9,7 @@ import { useAuth } from "../lib/AuthContext";
 export default function MessageButton({ freelancerId, toEmployer = false }) {
   const { session, profile } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,7 +18,7 @@ export default function MessageButton({ freelancerId, toEmployer = false }) {
   if (!session) {
     return (
       <p className="muted">
-        <Link to="/login">Log in</Link> or <Link to="/signup">create an account</Link> to
+        <Link to="/login" state={authState(location)}>Log in</Link> or <Link to="/signup" state={authState(location)}>create an account</Link> to
         message {toEmployer ? "the employer" : "this freelancer"}.
       </p>
     );

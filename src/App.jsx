@@ -20,11 +20,14 @@ import FreelancerProfile from "./pages/FreelancerProfile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Messages from "./pages/Messages";
+import NotFound from "./pages/NotFound";
+import PageTitle from "./components/PageTitle";
 
 export default function App() {
   return (
     <>
       <CallManager />
+      <PageTitle />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
@@ -46,7 +49,7 @@ export default function App() {
           <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
-          <Route path="*" element={<p className="container section">Page not found.</p>} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </>

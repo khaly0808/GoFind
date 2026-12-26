@@ -51,6 +51,7 @@ export default function FreelancerProfile() {
           : empty,
       ]);
       if (off) return;
+      document.title = `${p.company_name || p.full_name || "Profile"} | GoFind`;
       setState({
         loading: false,
         p,
