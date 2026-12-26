@@ -8,6 +8,12 @@ const GROUPS = [
 ];
 const referral = services[6];
 
+const MATCHING_STEPS = [
+  { title: "Send a request", text: "Describe the work you need done. Add a budget and timeline if you have them." },
+  { title: "We look for people", text: "GoFind picks out freelancers whose skills suit your project." },
+  { title: "Get our reply", text: "We reply by email, and you decide what happens next." },
+];
+
 export default function Services() {
   return (
     <div className="co">
@@ -38,6 +44,22 @@ export default function Services() {
           </div>
         </section>
       ))}
+
+      <section className="container co-block">
+        <h2>Let GoFind find your freelancer</h2>
+        <p>Too busy to search? Tell us what you need and we will look for you.</p>
+        <ol className="co-steps">
+          {MATCHING_STEPS.map((s) => (
+            <li key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="co-actions">
+          <Link to="/contact?request=matching" className="btn">Send a request</Link>
+        </div>
+      </section>
 
       <section className="co-band co-end">
         <div className="container">
