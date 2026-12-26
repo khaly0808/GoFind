@@ -1,0 +1,44 @@
+.au { padding: 40px 0 56px; }
+.au .au-card {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  max-width: 960px; padding: 0; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(20, 33, 61, 0.08);
+}
+.au-main { padding: 40px; }
+.au-main h1 { margin: 0 0 8px; font-size: 30px; }
+.au-intro { margin: 0 0 24px; color: var(--text); }
+.au-main .form { margin-top: 20px; }
+.au-side {
+  padding: 48px 36px; color: #fff;
+  background: linear-gradient(160deg, #0f1b3d 0%, #17338f 65%, #214be8 120%);
+}
+.au-side h2 { margin: 0 0 20px; color: #fff; font-size: 22px; }
+.au-side ul { list-style: none; margin: 0; padding: 0; }
+.au-side li { padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); line-height: 1.55; }
+
+.au-roles { border: 0; margin: 0; padding: 0; min-width: 0; }
+.au-roles legend { padding: 0; margin-bottom: 8px; font-weight: 600; color: var(--ink); }
+.au-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.au .form .au-role {
+  position: relative; display: grid; align-content: start; gap: 4px; padding: 14px;
+  border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+.au .form .au-role input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.au-role span { font-weight: 400; font-size: 13px; color: var(--text); line-height: 1.4; }
+.au .form .au-role:hover { border-color: var(--blue); }
+.au .form .au-role.is-on { border-color: var(--blue); background: var(--blue-tint); box-shadow: inset 0 0 0 1px var(--blue); }
+.au .form .au-role:focus-within { outline: 3px solid rgba(33, 75, 232, 0.35); outline-offset: 2px; }
+
+.au-small { margin: 0; font-size: 14px; color: var(--text); }
+.au-foot { margin: 20px 0 0; }
+
+@media (max-width: 860px) {
+  .au { padding: 20px 0 32px; }
+  .au .au-card { grid-template-columns: minmax(0, 1fr); max-width: 560px; width: calc(100% - 24px); }
+  .au-main { padding: 24px 20px; }
+  .au-side { display: none; }
+}
+@media (max-width: 380px) {
+  .au-role-grid { grid-template-columns: minmax(0, 1fr); }
+}

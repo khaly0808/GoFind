@@ -2,8 +2,15 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "../lib/supabase";
+import AuthShell from "../components/AuthShell";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+
+const POINTS = [
+  "We email a reset link to your address.",
+  "Open the link on this same device.",
+  "Choose a new password, then log in.",
+];
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -44,15 +51,15 @@ export default function ForgotPassword() {
   };
 
   return (
-    <section className="section">
-      <div className="container narrow">
-        <h1>Reset your password</h1>
-        <p className="muted">
-          Enter the email you signed up with and we will send you a link to choose a new password.
-        </p>
+    <AuthShell
+      title="Reset your password"
+      intro="Enter the email you signed up with and we will send you a link to choose a new password."
+      sideTitle="What happens next"
+      points={POINTS}
+    >
 
         {sent ? (
-          <div className="notice">
+          <div className="notice ok" role="status">
             If an account exists for {email}, a reset link is on its way. Check your inbox and spam folder,
             then open the link on this same device.
           </div>
@@ -72,6 +79,7 @@ export default function ForgotPassword() {
               <Turnstile
                 ref={captchaRef}
                 siteKey={SITE_KEY}
+                options={{ size: "flexible" }}
                 onSuccess={(token) => setCaptchaToken(token)}
                 onExpire={() => setCaptchaToken(null)}
                 onError={() => setCaptchaToken(null)}
@@ -85,10 +93,9 @@ export default function ForgotPassword() {
           </form>
         )}
 
-        <p style={{ marginTop: 16 }}>
+        <p className="au-foot">
           <Link to="/login">Back to log in</Link>
         </p>
-      </div>
-    </section>
+    </AuthShell>
   );
 }
