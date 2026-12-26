@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
-import { services } from "../data/services";
 import { CATEGORIES } from "../data/categories";
 import Avatar from "../components/Avatar";
 import WelcomePopup from "../components/WelcomePopup";
@@ -109,15 +108,6 @@ function categoryIcon(label = "") {
   if (l.includes("translat")) return "globe";
   if (l.includes("consult")) return "chat";
   return "grid";
-}
-
-function serviceIcon(title = "", i = 0) {
-  const t = title.toLowerCase();
-  if (t.includes("freelanc")) return "laptop";
-  if (t.includes("intern")) return "cap";
-  if (t.includes("contract")) return "doc";
-  if (t.includes("job")) return "briefcase";
-  return ["laptop", "briefcase", "doc", "cap"][i % 4];
 }
 
 /* ---------- small pieces ---------- */
@@ -362,13 +352,13 @@ export default function Home() {
               fetchpriority="high"
               decoding="async"
             />
-            <Link to="/jobs" className="hm-float hm-float--top">
+            <Link to="/jobs?q=internship" className="hm-float hm-float--top">
               <span className="hm-float-ico"><Icon name="cap" size={20} /></span>
-              <span>Marketing internship<small>Browse internships</small></span>
+              <span>Browse internships<small>See opportunities</small></span>
             </Link>
-            <Link to="/freelancers" className="hm-float hm-float--bottom">
+            <Link to="/freelancers?category=design-creative" className="hm-float hm-float--bottom">
               <span className="hm-float-ico"><Icon name="palette" size={20} /></span>
-              <span>UI designer<small>Find design freelancers</small></span>
+              <span>Find designers<small>See freelancers</small></span>
             </Link>
           </div>
         </div>
@@ -431,6 +421,20 @@ export default function Home() {
                 </Link>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= matching service ================= */}
+      <section className="hm-match-wrap hm-reveal">
+        <div className="container">
+          <div className="hm-match">
+            <span className="hm-ico"><Icon name="userCheck" /></span>
+            <div>
+              <h2>Let GoFind find your freelancer</h2>
+              <p>Tell us what you need. We will look for suitable people and reply by email.</p>
+            </div>
+            <Link to="/contact?request=matching" className="btn">Send a request</Link>
           </div>
         </div>
       </section>
@@ -560,19 +564,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= what we offer ================= */}
+      {/* ================= services ================= */}
       <section className="hm-section hm-alt hm-reveal">
-        <div className="container">
-          <SectionHead title="What we offer" sub="Everything you need to find work or find talent." to="/services" linkLabel="All services" center />
-          <div className="hm-grid">
-            {services.slice(0, 4).map((s, i) => (
-              <div className="hm-card hm-feature" key={s.title}>
-                <span className="hm-ico"><Icon name={serviceIcon(s.title, i)} /></span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
+        <div className="container hm-services">
+          <h2>Our services</h2>
+          <p>Freelance work, jobs, contracts, internships and hiring support, all in one place.</p>
+          <Link to="/services" className="btn btn-arrow">View our services</Link>
         </div>
       </section>
 
@@ -620,25 +617,6 @@ export default function Home() {
               <p>{f.a}</p>
             </details>
           ))}
-        </div>
-      </section>
-
-      {/* ================= final call to action ================= */}
-      <section className="hm-final hm-reveal">
-        <div className="container">
-          <h2>Ready to get started?</h2>
-          <p>
-            Create a free account to apply, hire or get hired. Have a question
-            first? Send us an enquiry and the team will get back to you.
-          </p>
-          <div className="gf-banner-actions">
-            {session ? (
-              <Link to="/dashboard" className="gf-cta-light">Go to dashboard</Link>
-            ) : (
-              <Link to="/signup" className="gf-cta-light">Create a free account</Link>
-            )}
-            <Link to="/contact" className="gf-cta-ghost">Send an enquiry</Link>
-          </div>
         </div>
       </section>
     </div>
