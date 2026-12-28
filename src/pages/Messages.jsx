@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import { CallButton } from "../components/CallManager";
+import BlockButton from "../components/BlockButton";
 import Avatar from "../components/Avatar";
 import EmojiPicker from "../components/EmojiPicker";
 import "./messages.css";
@@ -253,6 +254,7 @@ function Thread({ id, me, other, onRead }) {
           {role && <small>{ROLE_LABEL[role]}</small>}
         </div>
         <div className="ms-head-actions">
+          <BlockButton otherId={other.other_id} otherName={other.other_name} />
           {new URLSearchParams(window.location.search).has("calltest") && (
             <CallButton conversationId={id} otherId={other.other_id} otherName={other.other_name} />
           )}
