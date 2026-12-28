@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import ZoomImage from "./ZoomImage";
+import { avatarColor } from "../lib/avatarColor";
 import "./avatar.css";
 
 export function avatarUrl(path) {
@@ -29,7 +30,11 @@ export default function Avatar({ path, name, size = 48, zoom = false }) {
   return url ? (
     <img className="avatar" style={style} src={url} alt="" />
   ) : (
-    <span className="avatar avatar-fallback" style={style} aria-hidden="true">
+    <span
+      className="avatar avatar-fallback"
+      style={{ ...style, background: avatarColor(name), color: "#fff" }}
+      aria-hidden="true"
+    >
       {initials(name)}
     </span>
   );
