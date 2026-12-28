@@ -1,0 +1,9 @@
+.zn { margin-bottom: 14px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.zn-scopes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.zn button.zn-scope { padding: 8px 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; box-shadow: none; font-weight: 600; cursor: pointer; }
+.zn button.zn-scope.is-on { background: #0f1b3d; border-color: #0f1b3d; color: #fff; }
+.zn-where { margin: 0; font-size: 14px; }
+.zn-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.zn-form input { flex: 1 1 140px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.jb-body .zn { position: relative; margin-top: -52px; }
+.jb-body .zn + .jb-toolbar { margin-top: 0; }

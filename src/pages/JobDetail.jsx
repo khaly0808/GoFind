@@ -188,6 +188,7 @@ export default function JobDetail() {
               {LABEL[job.job_type] && <span>{LABEL[job.job_type]}</span>}
               {job.location && <span>{job.location}</span>}
               {job.is_remote && <span>Remote</span>}
+              {job.work_mode === "hybrid" && <span>Hybrid</span>}
             </div>
           </div>
           {canJump && (
@@ -202,6 +203,9 @@ export default function JobDetail() {
           <article className="card jd-desc">
             <h2>About this opportunity</h2>
             <div className="jd-text">{job.description}</div>
+            {job.pay_range && <p><strong>Pay:</strong> {job.pay_range}</p>}
+            {job.transport_support && <p><strong>Transport support:</strong> {job.transport_support}</p>}
+            <p className="muted"><strong>Stay safe:</strong> never pay money to apply for or get a job.</p>
           </article>
           {action && <aside className="card jd-side" id="apply">{action}</aside>}
         </div>

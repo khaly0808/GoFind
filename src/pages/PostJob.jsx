@@ -14,8 +14,12 @@ export default function PostJob() {
     title: "",
     description: "",
     job_type: "full_time",
-    location: "",
-    is_remote: false,
+    city: "",
+    state: "",
+    country: "",
+    work_mode: "onsite",
+    pay_range: "",
+    transport_support: "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,9 +32,9 @@ export default function PostJob() {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    const location = form.location.trim();
+    const location = [form.city, form.state, form.country].map((v) => v.trim()).filter(Boolean).join(", ");
     if (!location) {
-      setError("Please add a location, such as a city and country. For remote roles, add where the company is based.");
+      setError("Please add a city and country. For remote roles, add where the company is based.");
       return;
     }
     setBusy(true);
@@ -41,7 +45,13 @@ export default function PostJob() {
       description: form.description.trim(),
       job_type: form.job_type,
       location,
-      is_remote: form.is_remote,
+      is_remote: form.work_mode === "remote",
+      work_mode: form.work_mode,
+      city: form.city.trim(),
+      state: form.state.trim(),
+      country: form.country.trim(),
+      pay_range: form.pay_range.trim() || null,
+      transport_support: form.transport_support.trim() || null,
     });
     if (error) {
       setError(
@@ -89,12 +99,32 @@ export default function PostJob() {
           <fieldset>
             <legend>Location</legend>
             <label>
-              City and country
-              <input name="location" value={form.location} onChange={update} required maxLength={150} placeholder="e.g. Lagos, Nigeria" />
+              City
+              <input name="city" value={form.city} onChange={update} required maxLength={80} placeholder="e.g. Ikeja" />
             </label>
-            <label className="pj-check">
-              <input type="checkbox" name="is_remote" checked={form.is_remote} onChange={update} />
-              Remote friendly
+            <label>
+              State or region
+              <input name="state" value={form.state} onChange={update} maxLength={80} placeholder="e.g. Lagos" />
+            </label>
+            <label>
+              Country
+              <input name="country" value={form.country} onChange={update} required maxLength={80} placeholder="e.g. Nigeria" />
+            </label>
+            <label>
+              Work arrangement
+              <select name="work_mode" value={form.work_mode} onChange={update}>
+                <option value="onsite">On-site</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="remote">Remote</option>
+              </select>
+            </label>
+            <label>
+              Pay range (optional)
+              <input name="pay_range" value={form.pay_range} onChange={update} maxLength={80} placeholder="e.g. NGN 150,000 to 200,000 a month" />
+            </label>
+            <label>
+              Transport support (optional)
+              <input name="transport_support" value={form.transport_support} onChange={update} maxLength={80} placeholder="e.g. Monthly transport allowance" />
             </label>
           </fieldset>
 
@@ -119,8 +149,8 @@ export default function PostJob() {
             <p className="pj-excerpt">{form.description || "Your description will appear here."}</p>
             <div className="pj-tags">
               <span>{TYPES[form.job_type]}</span>
-              <span>{form.location || "Location"}</span>
-              {form.is_remote && <span>Remote</span>}
+              <span>{[form.city, form.country].filter(Boolean).join(", ") || "Location"}</span>
+              {form.work_mode !== "onsite" && <span>{form.work_mode === "remote" ? "Remote" : "Hybrid"}</span>}
             </div>
           </div>
           <div className="pj-tips">

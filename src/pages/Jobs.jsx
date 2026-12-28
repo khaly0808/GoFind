@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Avatar from "../components/Avatar";
 import { CATEGORY_LABEL } from "../data/categories";
+import { useAuth } from "../lib/AuthContext";
+import { loadZone, saveZone, inScope, closeness } from "../lib/location";
+import ZoneBar from "../components/ZoneBar";
 import "./jobs.css";
 
 const TYPES = [
@@ -32,6 +35,10 @@ const posted = (iso) => {
 const isNew = (iso) => Date.now() - new Date(iso).getTime() <= 7 * DAY;
 
 export default function Jobs() {
+  const { profile } = useAuth();
+  const [savedZone, setSavedZone] = useState(() => loadZone());
+  const zone = savedZone.country ? savedZone : { ...savedZone, country: profile?.country || "" };
+  const [scope, setScope] = useState("near");
   const [type, setType] = useState("");
   const [place, setPlace] = useState("");
   const [remoteOnly, setRemoteOnly] = useState(false);
@@ -54,7 +61,7 @@ export default function Jobs() {
 
     let jobQuery = supabase
       .from("jobs")
-      .select("id,title,company_name,job_type,location,is_remote,description,created_at")
+      .select("id,title,company_name,job_type,location,country,state,city,is_remote,work_mode,description,created_at")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 
@@ -96,19 +103,22 @@ export default function Jobs() {
 
   const places = [...new Set(jobs.map((j) => (j.location || "").trim()).filter(Boolean))].sort();
 
-  const shown = jobs
+  const zoned = jobs.filter((j) => inScope(j, zone, scope));
+  const shown = zoned
     .filter((j) => !type || j.job_type === type)
     .filter((j) => !place || (j.location || "").trim() === place)
     .filter((j) => !remoteOnly || j.is_remote)
     .sort((a, b) =>
-      sort === "az"
+      // In the default view, closer roles come first
+      (scope === "near" && sort === "new" && closeness(b, zone) - closeness(a, zone)) ||
+      (sort === "az"
         ? (a.title || "").localeCompare(b.title || "")
         : sort === "old"
         ? new Date(a.created_at) - new Date(b.created_at)
-        : new Date(b.created_at) - new Date(a.created_at)
+        : new Date(b.created_at) - new Date(a.created_at))
     );
 
-  const count = (value) => (value ? jobs.filter((j) => j.job_type === value).length : jobs.length);
+  const count = (value) => (value ? zoned.filter((j) => j.job_type === value).length : zoned.length);
   const filtering = !!(type || place || remoteOnly);
   const clearFilters = () => {
     setType("");
@@ -136,6 +146,12 @@ export default function Jobs() {
 
       <section className="section jb-body">
         <div className="container jb-wrap">
+          <ZoneBar
+            zone={zone}
+            scope={scope}
+            onScope={setScope}
+            onZone={(z) => { saveZone(z); setSavedZone(z); setScope("near"); }}
+          />
           <div className="jb-toolbar">
             <div className="jb-types" role="group" aria-label="Filter by job type">
               {TYPES.map((t) => (
@@ -186,7 +202,9 @@ export default function Jobs() {
             <p>Loading...</p>
           ) : shown.length === 0 ? (
             <p className="jb-empty">
-              {q || filtering ? "No opportunities match your search." : "No opportunities posted yet. Check back soon."}
+              {jobs.length > zoned.length ? (
+                <>Nothing in this area matches. <button type="button" className="link-btn" onClick={() => setScope("world")}>Look worldwide</button></>
+              ) : q || filtering ? "No opportunities match your search." : "No opportunities posted yet. Check back soon."}
             </p>
           ) : (
             <div className="list">
@@ -208,6 +226,7 @@ export default function Jobs() {
                         <span>{LABEL[j.job_type]}</span>
                         {j.location && <span>{j.location}</span>}
                         {j.is_remote && <span>Remote</span>}
+                        {j.work_mode === "hybrid" && <span>Hybrid</span>}
                       </div>
                     </div>
                     <div className="jb-side">
