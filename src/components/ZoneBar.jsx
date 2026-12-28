@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./zone-bar.css";
 
 const SCOPES = [
-  { value: "near", label: "Nearby and remote" },
+  { value: "near", label: "Nearby" },
   { value: "country", label: "My country" },
   { value: "world", label: "Worldwide" },
 ];
@@ -33,7 +33,7 @@ export default function ZoneBar({ zone, scope, onScope, onZone }) {
         </div>
       )}
       <p className="zn-where">
-        {zone.country ? <>Your area: <strong>{label}</strong></> : "Set your area to see nearby and remote roles first."}{" "}
+        {zone.country ? <>Your area: <strong>{label}</strong></> : "Set your area to see nearby roles first."}{" "}
         <button type="button" className="link-btn" onClick={open}>{zone.country ? "Change" : "Set my area"}</button>
       </p>
       {editing && (

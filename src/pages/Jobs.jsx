@@ -135,7 +135,7 @@ export default function Jobs() {
           <form className="jb-search" role="search" onSubmit={(e) => { e.preventDefault(); search(draft); }}>
             <input
               aria-label="Search opportunities"
-              placeholder="Job title, company or location"
+              placeholder="Title, company or city"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
