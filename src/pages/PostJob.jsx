@@ -1,3 +1,4 @@
+import StateField from "../components/StateField";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -16,7 +17,7 @@ export default function PostJob() {
     job_type: "full_time",
     city: "",
     state: "",
-    country: "",
+    country: "Nigeria",
     work_mode: "onsite",
     pay_range: "",
     transport_support: "",
@@ -104,7 +105,7 @@ export default function PostJob() {
             </label>
             <label>
               State or region
-              <input name="state" value={form.state} onChange={update} maxLength={80} placeholder="e.g. Lagos" />
+              <StateField name="state" country={form.country} value={form.state} onChange={update} />
             </label>
             <label>
               Country

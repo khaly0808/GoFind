@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Avatar from "../components/Avatar";
 import { CATEGORIES, CATEGORY_LABEL } from "../data/categories";
+import { useAuth } from "../lib/AuthContext";
+import { loadZone, saveZone, inScope, closeness } from "../lib/location";
+import ZoneBar from "../components/ZoneBar";
 import "./freelancers.css";
 
 const SORTED = [...CATEGORIES].sort((a, b) => a.label.localeCompare(b.label));
@@ -11,6 +14,10 @@ export default function Freelancers() {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { profile } = useAuth();
+  const [savedZone, setSavedZone] = useState(() => loadZone());
+  const zone = savedZone.country ? savedZone : { ...savedZone, country: profile?.country || "" };
+  const [scope, setScope] = useState("near");
 
   // Category and search text live in the page address, so results can be bookmarked.
   const [params, setParams] = useSearchParams();
@@ -31,7 +38,7 @@ export default function Freelancers() {
   useEffect(() => {
     supabase
       .from("profiles")
-      .select("id,full_name,headline,skills,country,avatar_path,category")
+      .select("id,full_name,headline,skills,country,state,city,avatar_path,category")
       .eq("role", "freelancer")
       .not("headline", "is", null)
       .order("created_at", { ascending: false })
@@ -52,7 +59,10 @@ export default function Freelancers() {
   const countries = [...new Map(people.filter((p) => key(p.country)).map((p) => [key(p.country), p.country.trim()]))]
     .sort((a, b) => a[1].localeCompare(b[1]));
 
-  const shown = people.filter(
+  // Profiles with no state yet still count as nearby within the same country.
+  const zoned = people.filter((p) =>
+    inScope(p, scope === "near" && !p.state ? { ...zone, state: "" } : zone, scope));
+  const shown = zoned.filter(
     (p) =>
       (!cat || p.category === cat) &&
       (!country || key(p.country) === country) &&
@@ -63,7 +73,10 @@ export default function Freelancers() {
   );
   // People arrive newest first from the database.
   if (sort === "old") shown.reverse();
-  if (sort === "az") shown.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
+  if (sort === "az")
+    shown.sort((a, b) =>
+      (scope === "near" && closeness(b, zone) - closeness(a, zone)) ||
+      (a.full_name || "").localeCompare(b.full_name || ""));
 
   const clearFilters = () =>
     setParams((prev) => {
@@ -91,7 +104,7 @@ export default function Freelancers() {
               value={q}
               onChange={(e) => setParam("q", e.target.value)}
             />
-            <select aria-label="Filter by country" value={country} onChange={(e) => setParam("country", e.target.value)}>
+            <select aria-label="Filter by country" value={country} onChange={(e) => { setParam("country", e.target.value); if (e.target.value) setScope("world"); }}>
               <option value="">All countries</option>
               {countries.map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
@@ -119,6 +132,12 @@ export default function Freelancers() {
           </nav>
 
           <div className="fl-results">
+            <ZoneBar
+              zone={zone}
+              scope={scope}
+              onScope={(v) => { setScope(v); setParam("country", ""); }}
+              onZone={(z) => { saveZone(z); setSavedZone(z); setScope("near"); setParam("country", ""); }}
+            />
             <div className="fl-bar">
               <p aria-live="polite">
                 {!loading && `${shown.length} ${shown.length === 1 ? "freelancer" : "freelancers"}`}
@@ -136,7 +155,9 @@ export default function Freelancers() {
               <p>Loading...</p>
             ) : shown.length === 0 ? (
               <p className="fl-empty">
-                {filtering ? "No freelancers match these filters. Clear them to see everyone." : "No freelancers to show yet."}
+                {people.length > zoned.length ? (
+                  <>Nobody in this area matches. <button type="button" className="link-btn" onClick={() => setScope("world")}>Look worldwide</button></>
+                ) : filtering ? "No freelancers match these filters. Clear them to see everyone." : "No freelancers to show yet."}
               </p>
             ) : (
               <div className="fl-grid">
@@ -148,7 +169,7 @@ export default function Freelancers() {
                     <h2>{p.full_name || "Freelancer"}</h2>
                     <p className="fl-headline">{p.headline}</p>
                     <p className="fl-meta">{CATEGORY_LABEL[p.category]}</p>
-                    {p.country && <p className="fl-meta">{p.country}</p>}
+                    {p.country && <p className="fl-meta">{[p.city, p.state, p.country].filter(Boolean).join(", ")}</p>}
                     {p.skills?.length > 0 && (
                       <div className="fl-skills">
                         {p.skills.slice(0, 4).map((s, i) => (

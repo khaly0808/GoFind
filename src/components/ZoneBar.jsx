@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StateField from "./StateField";
 import "./zone-bar.css";
 
 const SCOPES = [
@@ -12,7 +13,7 @@ export default function ZoneBar({ zone, scope, onScope, onZone }) {
   const [draft, setDraft] = useState(zone);
   const label = [zone.city, zone.state, zone.country].filter(Boolean).join(", ");
   const open = () => {
-    setDraft(zone);
+    setDraft({ ...zone, country: zone.country || "Nigeria" });
     setEditing(true);
   };
   const save = (e) => {
@@ -38,10 +39,9 @@ export default function ZoneBar({ zone, scope, onScope, onZone }) {
       </p>
       {editing && (
         <form className="zn-form" onSubmit={save}>
-          {["city", "state", "country"].map((k) => (
-            <input key={k} aria-label={k} placeholder={k[0].toUpperCase() + k.slice(1)} value={draft[k]} maxLength={60}
-              required={k === "country"} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
-          ))}
+          <input aria-label="country" placeholder="Country" required maxLength={60} value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value, state: "" })} />
+          <StateField name="state" aria-label="state" country={draft.country} value={draft.state} onChange={(e) => setDraft({ ...draft, state: e.target.value })} />
+          <input aria-label="city" placeholder="City" maxLength={60} value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} />
           <button className="btn">Save</button>
         </form>
       )}

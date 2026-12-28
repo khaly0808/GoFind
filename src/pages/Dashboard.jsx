@@ -1,3 +1,4 @@
+import StateField from "../components/StateField";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -586,6 +587,8 @@ function MemberDashboard({ profile, userId, isSeeker }) {
     bio: profile.bio || "",
     skills: (profile.skills || []).join(", "),
     country: profile.country || "",
+    state: profile.state || "",
+    city: profile.city || "",
   });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -633,6 +636,8 @@ function MemberDashboard({ profile, userId, isSeeker }) {
       bio: form.bio.trim() || null,
       skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
       country: form.country.trim() || null,
+      state: form.state.trim() || null,
+      city: form.city.trim() || null,
     };
     const payload = isSeeker
       ? { ...shared, looking_for: form.looking_for }
@@ -749,6 +754,14 @@ function MemberDashboard({ profile, userId, isSeeker }) {
               <label>
                 Country
                 <input name="country" value={form.country} onChange={update} maxLength={60} />
+              </label>
+              <label>
+                State or region
+                <StateField name="state" country={form.country} value={form.state} onChange={update} />
+              </label>
+              <label>
+                City
+                <input name="city" value={form.city} onChange={update} maxLength={60} />
               </label>
               <label className="db-wide">
                 Skills (separate with commas)
