@@ -113,7 +113,7 @@ const [form, setForm] = useState({
         setMsg(error.message);
         resetCaptcha();
       } else if (!data.session) {
-        setNotice("Check your email to confirm your account, then log in.");
+        setNotice("Check your email to confirm your account, then log in. If you do not see it, look in your Updates or Spam folder.");
         resetCaptcha();
       } else {
         navigate(afterLogin(location), { replace: true });

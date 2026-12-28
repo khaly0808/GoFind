@@ -118,3 +118,9 @@
   .ct-hero { padding: 40px 0 28px; }
   .ct-card, .ct-panel { padding: 22px; border-radius: 14px; }
 }
+
+/* Same navy header as the other pages */
+.ct-hero { background: #0f1b3d; color: #fff; border-bottom: 4px solid var(--amber); }
+.ct-hero h1 { color: #fff; }
+.ct-hero .lead { color: #cbd5f5; }
+.ct-body { padding-top: 32px; }

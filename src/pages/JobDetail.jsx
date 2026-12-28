@@ -137,7 +137,11 @@ export default function JobDetail() {
       <>
         <h2>Apply</h2>
         {!session ? (
-          <p><Link to="/login" state={authState(location)}>Log in</Link> or <Link to="/signup" state={authState(location)}>create a free account</Link> to apply.</p>
+          <div className="jd-guest">
+            <p>Applying is free. You need an account so the employer can reply to you.</p>
+            <Link className="btn" to="/signup?role=jobseeker" state={authState(location)}>Create a free account</Link>
+            <Link className="btn btn-outline" to="/login" state={authState(location)}>Log in</Link>
+          </div>
         ) : status === "sent" ? (
           <div className="notice ok">Application sent. Good luck!</div>
         ) : (
@@ -165,6 +169,8 @@ export default function JobDetail() {
   if (!job) return <p className="container section">This opportunity is not available.</p>;
 
   const action = renderAction();
+  // True when the apply panel is on offer, so phones can jump straight to it.
+  const canJump = job.status === "approved" && !isOwner && !mine && status !== "sent" && (!session || canApply);
   const initial = (job.company_name || job.title || "?").trim().charAt(0).toUpperCase();
 
   return (
@@ -183,6 +189,11 @@ export default function JobDetail() {
               {job.is_remote && <span>Remote</span>}
             </div>
           </div>
+          {canJump && (
+            <button type="button" className="btn jd-jump" onClick={() => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" })}>
+              Apply now
+            </button>
+          )}
           {job.created_at && <small className="jd-posted">Posted {fmtDate(job.created_at)}</small>}
         </header>
 
@@ -191,7 +202,7 @@ export default function JobDetail() {
             <h2>About this opportunity</h2>
             <div className="jd-text">{job.description}</div>
           </article>
-          {action && <aside className="card jd-side">{action}</aside>}
+          {action && <aside className="card jd-side" id="apply">{action}</aside>}
         </div>
       </div>
     </section>

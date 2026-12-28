@@ -60,7 +60,7 @@ export default function ForgotPassword() {
 
         {sent ? (
           <div className="notice ok" role="status">
-            If an account exists for {email}, a reset link is on its way. Check your inbox and spam folder,
+            If an account exists for {email}, a reset link is on its way. Check your inbox, Updates and Spam folders,
             then open the link on this same device.
           </div>
         ) : (

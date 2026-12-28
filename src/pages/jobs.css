@@ -114,3 +114,18 @@
   .jb-search input { border-color: var(--line); }
   .jb-search .btn { width: 100%; }
 }
+
+/* Same navy header as the other pages */
+.jb-hero { background: #0f1b3d; color: #fff; border-bottom: 4px solid var(--amber); }
+.jb-hero h1 { color: #fff; }
+.jb-hero p { color: #cbd5f5; }
+.jd .jd-head { background: #0f1b3d; border: 0; border-bottom: 4px solid var(--amber); color: #fff; }
+.jd-head h1 { color: #fff; }
+.jd-head .muted, .jd-head .jd-posted { color: #cbd5f5; }
+.jd-head .jb-tags span { background: rgba(255, 255, 255, 0.12); border-color: transparent; color: #fff; }
+.jd-guest { display: grid; gap: 10px; }
+.jd-guest p { margin: 0 0 4px; }
+.jd-guest .btn { text-align: center; justify-content: center; }
+.jd-jump { display: none; }
+#apply { scroll-margin-top: 90px; }
+@media (max-width: 860px) { .jd-jump { display: inline-flex; justify-content: center; width: 100%; } }
