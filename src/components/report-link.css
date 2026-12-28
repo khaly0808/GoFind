@@ -1,0 +1,10 @@
+.rp-wrap { display: flex; justify-content: center; margin-top: 20px; }
+a.rp-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px;
+  background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+a.rp-btn:hover { background: #fef2f2; color: #b91c1c; border-color: #b91c1c; text-decoration: none; }
+a.rp-btn:active { background: #fee2e2; }
+a.rp-btn:focus-visible { outline: 3px solid rgba(185, 28, 28, 0.35); outline-offset: 2px; }
