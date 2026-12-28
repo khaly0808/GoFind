@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
+import ReportLink from "../components/ReportLink";
 import { authState } from "../lib/authState";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
@@ -204,6 +205,7 @@ export default function JobDetail() {
           </article>
           {action && <aside className="card jd-side" id="apply">{action}</aside>}
         </div>
+        {!isOwner && <ReportLink what="listing" />}
       </div>
     </section>
   );

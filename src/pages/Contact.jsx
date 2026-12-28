@@ -23,10 +23,12 @@ export default function Contact() {
   const [params] = useSearchParams();
   // "Let GoFind find your freelancer" uses this same form and enquiries table.
   const matching = params.get("request") === "matching";
+  // "Report this listing" or "Report this profile" also arrives here.
+  const reported = /^\/(jobs|freelancers)\/[\w-]+$/.test(params.get("report") || "") ? params.get("report") : "";
   const [form, setForm] = useState(EMPTY);
   const [budget, setBudget] = useState("");
   const [timeline, setTimeline] = useState("");
-  const maxMessage = matching ? MAX_REQUEST : MAX_MESSAGE;
+  const maxMessage = matching || reported ? MAX_REQUEST : MAX_MESSAGE;
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -53,10 +55,12 @@ export default function Contact() {
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
       email: form.email.trim(),
-      topic: matching ? "Freelance services" : form.topic,
+      topic: matching ? "Freelance services" : reported ? "General" : form.topic,
       message: matching
         ? `FREELANCER MATCHING REQUEST\nBudget: ${budget.trim() || "Not given"}\nTimeline: ${timeline.trim() || "Not given"}\n\n${form.message.trim()}`
-        : form.message.trim(),
+        : reported
+          ? `REPORT\nPage: ${window.location.origin}${reported}\n\n${form.message.trim()}`
+          : form.message.trim(),
     });
     if (error) {
       console.error(error);
@@ -92,9 +96,11 @@ export default function Contact() {
     <>
       <section className="ct-hero">
         <div className="container">
-          <h1>{matching ? "Let GoFind find your freelancer" : "Get in touch"}</h1>
+          <h1>{matching ? "Let GoFind find your freelancer" : reported ? "Report a problem" : "Get in touch"}</h1>
           <p className="lead">
-            {matching
+            {reported
+              ? "Tell us what looks wrong. Our team will review it."
+              : matching
               ? "Describe your project. We will look for suitable freelancers and reply by email."
               : "Questions about jobs, freelancers or our services? Send us a message and a real person will reply by email."}
           </p>
@@ -108,7 +114,7 @@ export default function Contact() {
             {status === "sent" ? (
               <div className="ct-sent" role="status">
                 <span className="ct-sent-icon" aria-hidden="true"><CheckIcon /></span>
-                <h2>{matching ? "Request received" : "Enquiry received"}</h2>
+                <h2>{matching ? "Request received" : reported ? "Report received" : "Enquiry received"}</h2>
                 <p>
                   Thank you. We will reply to the email address you gave us
                   {c.responseTime ? `. ${c.responseTime}.` : " as soon as we can."}
@@ -119,7 +125,7 @@ export default function Contact() {
               </div>
             ) : (
               <>
-                <h2 className="ct-form-title">{matching ? "Your project" : "Send an enquiry"}</h2>
+                <h2 className="ct-form-title">{matching ? "Your project" : reported ? "Your report" : "Send an enquiry"}</h2>
                 <form onSubmit={submit} className="form ct-form">
                   <div className="ct-row">
                     <label>
@@ -158,7 +164,7 @@ export default function Contact() {
                         <input value={timeline} onChange={(e) => setTimeline(e.target.value)} maxLength={80} />
                       </label>
                     </div>
-                  ) : (
+                  ) : reported ? null : (
                     <label>
                       What is this about?
                       <select name="topic" value={form.topic} onChange={update}>
@@ -170,7 +176,7 @@ export default function Contact() {
                   )}
 
                   <label>
-                    {matching ? "What do you need done?" : "Message"}
+                    {matching ? "What do you need done?" : reported ? "What is wrong?" : "Message"}
                     <textarea
                       name="message"
                       value={form.message}
@@ -179,7 +185,7 @@ export default function Contact() {
                       minLength={5}
                       maxLength={maxMessage}
                       rows={6}
-                      placeholder={matching ? "Describe the work, the skills you need and what a good result looks like." : "Tell us what you need, and include any details that help us reply properly."}
+                      placeholder={reported ? "For example: asks for money, false details or offensive content." : matching ? "Describe the work, the skills you need and what a good result looks like." : "Tell us what you need, and include any details that help us reply properly."}
                     />
                     <span className="ct-count" aria-live="polite">
                       {form.message.length} / {maxMessage}
@@ -201,7 +207,7 @@ export default function Contact() {
                   </div>
 
                   <button className="btn ct-submit" disabled={status === "sending"}>
-                    {status === "sending" ? "Sending..." : matching ? "Send request" : "Send enquiry"}
+                    {status === "sending" ? "Sending..." : matching ? "Send request" : reported ? "Send report" : "Send enquiry"}
                   </button>
 
                   {status === "error" && (
@@ -209,7 +215,7 @@ export default function Contact() {
                   )}
 
                   <p className="ct-privacy">
-                    We only use your details to handle your {matching ? "request" : "enquiry"}. See our{" "}
+                    We only use your details to handle your {matching ? "request" : reported ? "report" : "enquiry"}. See our{" "}
                     <Link to="/privacy">Privacy Policy</Link>.
                   </p>
                 </form>

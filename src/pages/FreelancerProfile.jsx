@@ -1,3 +1,4 @@
+import ReportLink from "../components/ReportLink";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -289,6 +290,7 @@ export default function FreelancerProfile() {
             )}
           </aside>
         </div>
+        <ReportLink what="profile" />
       </div>
     </section>
   );
