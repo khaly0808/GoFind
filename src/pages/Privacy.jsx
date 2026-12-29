@@ -11,23 +11,51 @@ const items = [
   {
     title: "Your freelancer profile",
     tone: "public", tag: "Public",
-    what: "A headline, your skills, your country, a short bio, experience and any portfolio items. All of it is optional.",
+    what: "A headline, your skills, your country, state and city, a short bio, experience and any portfolio items. All of it is optional.",
     why: "So clients and employers can find you.",
     who: "Everyone. Your freelancer profile is public.",
   },
   {
     title: "Your Career Seeker profile",
     tone: "limited", tag: "Employers you apply to",
-    what: "Your headline, skills, country, bio, experience, any portfolio items, and the kind of work you are looking for.",
+    what: "Your headline, skills, country, state, city, bio, experience, any portfolio items, and the kind of work you are looking for.",
     why: "So employers can assess your applications.",
     who: "Only the employers you apply to, and our team. It is not listed publicly.",
   },
   {
     title: "Job posts",
     tone: "public", tag: "Public once approved",
-    what: "Your company name and the details of the opportunity.",
+    what: "Your company name and the details of the opportunity, including its city, state, country, work arrangement and any pay or transport details you add.",
     why: "To advertise the role to the right people.",
     who: "Everyone, once our team has approved the post.",
+  },
+  {
+    title: "Workplace addresses",
+    tone: "limited", tag: "Accepted applicants",
+    what: "The street address an employer may add to an on-site or hybrid job.",
+    why: "So people who are accepted know where to report.",
+    who: "The employer, applicants they accept, and our administrators.",
+  },
+  {
+    title: "Blocked members",
+    tone: "private", tag: "You and our team",
+    what: "The members you block and when you blocked them.",
+    why: "To stop messages and calls between you.",
+    who: "You and our team. The person you block is not sent a notice, but their messages and calls to you will fail.",
+  },
+  {
+    title: "Employer verification",
+    tone: "public", tag: "Badge is public",
+    what: "Whether our team has marked an employer as verified.",
+    why: "To help people judge an opportunity. It is not a guarantee.",
+    who: "Everyone can see the badge.",
+  },
+  {
+    title: "Reports",
+    tone: "private", tag: "Our team only",
+    what: "Your name, email, the page you are reporting and what you tell us about it.",
+    why: "To investigate problems and keep members safe.",
+    who: "Our team.",
   },
   {
     title: "Applications",
@@ -131,7 +159,9 @@ const sections = [
     content: (
       <p>
         We keep a sign-in session in your browser so you stay logged in, and
-        the security check may store small files of its own. That’s all.
+        the security check may store small files of its own. If you set your area to
+        see nearby listings, it is saved in your browser on your device. We do not
+        use GPS to find you.
       </p>
     ),
   },
@@ -221,7 +251,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Your information, handled with care"
-      updated="14 December 2026"
+      updated="30 December 2026"
       intro="GoFind exists to connect people with opportunity. That only works if you can trust us with a few personal details, so here is exactly what we collect, why we collect it, and who gets to see it."
       summary={glance}
       sections={sections}
