@@ -1,0 +1,53 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+export default function VerifyEmployers() {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+
+  const load = async () => {
+    const { data, error: err } = await supabase.rpc("admin_list_employers");
+    if (err) setError(err.message);
+    else setRows(data);
+  };
+  useEffect(() => {
+    load();
+  }, []);
+
+  const toggle = async (row) => {
+    const name = row.name || "this employer";
+    if (!row.verified && !window.confirm(`Mark ${name} as verified? Do this only after checking the business.`)) return;
+    setBusy(row.id);
+    setError("");
+    const { error: err } = await supabase.rpc("admin_set_verified", { uid: row.id, value: !row.verified });
+    if (err) setError(err.message);
+    else await load();
+    setBusy("");
+  };
+
+  return (
+    <div className="ad-card">
+      {error && <div className="notice bad" role="alert">{error}</div>}
+      {!rows ? (
+        !error && <p className="muted">Loading...</p>
+      ) : rows.length === 0 ? (
+        <div className="ad-empty"><p>No employers have signed up yet.</p></div>
+      ) : (
+        <ul className="ad-rows">
+          {rows.map((r) => (
+            <li className="ad-row" key={r.id}>
+              <div className="ad-row-main">
+                <strong>{r.name || "Unnamed employer"}</strong>
+                <span className="ad-meta">{r.email}{r.verified ? " · Verified" : ""}</span>
+              </div>
+              <button type="button" className={r.verified ? "btn btn-outline" : "btn"} disabled={busy === r.id} onClick={() => toggle(r)}>
+                {r.verified ? "Remove badge" : "Verify"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
