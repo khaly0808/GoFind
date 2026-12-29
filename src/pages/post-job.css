@@ -16,7 +16,7 @@
 .pj-form .pj-check { flex-direction: row; align-items: center; gap: 10px; }
 .pj-check input { width: auto; margin: 0; }
 .pj-count { align-self: flex-end; color: #64748b; }
-.pj-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 96px; min-width: 0; }
+.pj-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; min-width: 0; }
 .pj-preview, .pj-tips { padding: 20px; overflow-wrap: anywhere; }
 .pj-preview { border-top: 4px solid var(--amber); }
 .pj-side h2 { margin: 0 0 12px; font-size: 1rem; }

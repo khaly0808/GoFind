@@ -47,7 +47,7 @@
 /* ---------- layout ---------- */
 .pf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
 .pf-main, .pf-side { display: grid; gap: 20px; min-width: 0; }
-.pf-side { position: sticky; top: 92px; }
+.pf-side { position: sticky; top: 16px; }
 
 .pf-card { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .pf-card h2 { margin: 0 0 14px; font-size: 1.25rem; }

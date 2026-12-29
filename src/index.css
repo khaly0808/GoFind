@@ -40,7 +40,7 @@ select:focus-visible, textarea:focus-visible {
 .site-header {
   background: var(--white);
   border-bottom: 1px solid var(--line);
-  position: sticky;
+  position: relative;
   top: 0;
   z-index: 10;
 }

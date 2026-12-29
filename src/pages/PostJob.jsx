@@ -20,6 +20,7 @@ export default function PostJob() {
     country: "Nigeria",
     work_mode: "onsite",
     pay_range: "",
+    address: "",
     transport_support: "",
   });
   const [busy, setBusy] = useState(false);
@@ -39,7 +40,7 @@ export default function PostJob() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.from("jobs").insert({
+    const { data: created, error } = await supabase.from("jobs").insert({
       employer_id: session.user.id,
       company_name: form.company_name.trim(),
       title: form.title.trim(),
@@ -53,7 +54,7 @@ export default function PostJob() {
       country: form.country.trim(),
       pay_range: form.pay_range.trim() || null,
       transport_support: form.transport_support.trim() || null,
-    });
+    }).select("id").single();
     if (error) {
       setError(
         error.message.includes("jobs_location_required")
@@ -62,6 +63,11 @@ export default function PostJob() {
       );
       setBusy(false);
     } else {
+      const address = form.address.trim();
+      if (address && form.work_mode !== "remote") {
+        const saved = await supabase.from("job_addresses").insert({ job_id: created.id, address });
+        if (saved.error) window.alert("Your post was submitted, but the workplace address was not saved.");
+      }
       navigate("/dashboard?posted=1");
     }
   };
@@ -119,6 +125,13 @@ export default function PostJob() {
                 <option value="remote">Remote</option>
               </select>
             </label>
+            {form.work_mode !== "remote" && (
+              <label>
+                Workplace address (optional)
+                <input name="address" value={form.address} onChange={update} maxLength={200} />
+                <small>Shown only to applicants you accept.</small>
+              </label>
+            )}
             <label>
               Pay range (optional)
               <input name="pay_range" value={form.pay_range} onChange={update} maxLength={80} placeholder="e.g. NGN 150,000 to 200,000 a month" />

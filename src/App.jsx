@@ -21,6 +21,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
+import ScrollTop from "./components/ScrollTop";
 import PageTitle from "./components/PageTitle";
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
     <>
       <CallManager />
       <PageTitle />
+      <ScrollTop />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

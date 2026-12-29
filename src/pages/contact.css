@@ -111,7 +111,7 @@
   .ct-grid { grid-template-columns: 1.35fr 1fr; gap: 28px; }
   .ct-row { grid-template-columns: 1fr 1fr; }
   .ct-card { padding: 36px; }
-  .ct-panel { padding: 36px; position: sticky; top: 96px; }
+  .ct-panel { padding: 36px; position: sticky; top: 16px; }
 }
 
 @media (max-width: 520px) {

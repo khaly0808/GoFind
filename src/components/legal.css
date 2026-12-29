@@ -6,7 +6,7 @@
 .lp-print { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; }
 
 .lp-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-top: 40px; padding-bottom: 72px; align-items: start; }
-.lp-toc { position: sticky; top: 90px; }
+.lp-toc { position: sticky; top: 16px; }
 .lp-toc-title { margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
 .lp-toc ol, .lp-toc-mobile ol { margin: 0; padding: 0; list-style: none; }
 .lp-toc a, .lp-toc-mobile a { display: flex; gap: 10px; padding: 7px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; color: var(--text); font-size: 0.92rem; line-height: 1.35; text-decoration: none; }

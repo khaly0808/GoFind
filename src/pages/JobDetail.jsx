@@ -25,7 +25,23 @@ export default function JobDetail() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [err, setErr] = useState("");
   const [mine, setMine] = useState(null); // my existing application
+  const [verified, setVerified] = useState(false);
+  const [address, setAddress] = useState("");
   const [count, setCount] = useState(null); // applicants, for the job owner
+
+  useEffect(() => {
+    let off = false;
+    setVerified(false);
+    setAddress("");
+    if (job?.employer_id)
+      supabase.rpc("employer_verified", { uid: job.employer_id }).then(({ data }) => !off && setVerified(data === true));
+    // The database returns this only to the employer, accepted applicants and admins.
+    if (job?.id && userId)
+      supabase.from("job_addresses").select("address").eq("job_id", job.id).then(({ data }) => !off && setAddress(data?.[0]?.address || ""));
+    return () => {
+      off = true;
+    };
+  }, [job?.id, job?.employer_id, userId]);
 
   const isOwner = !!userId && job?.employer_id === userId;
   const canApply = ["freelancer", "jobseeker"].includes(profile?.role);
@@ -187,6 +203,7 @@ export default function JobDetail() {
             <div className="jb-tags">
               {LABEL[job.job_type] && <span>{LABEL[job.job_type]}</span>}
               {job.location && <span>{job.location}</span>}
+              {verified && <span>✓ Verified employer</span>}
               {job.is_remote && <span>Remote</span>}
               {job.work_mode === "hybrid" && <span>Hybrid</span>}
             </div>
@@ -203,6 +220,7 @@ export default function JobDetail() {
           <article className="card jd-desc">
             <h2>About this opportunity</h2>
             <div className="jd-text">{job.description}</div>
+            {address && <p><strong>Workplace address:</strong> {address}</p>}
             {job.pay_range && <p><strong>Pay:</strong> {job.pay_range}</p>}
             {job.transport_support && <p><strong>Transport support:</strong> {job.transport_support}</p>}
             <p className="muted"><strong>Stay safe:</strong> never pay money to apply for or get a job.</p>
