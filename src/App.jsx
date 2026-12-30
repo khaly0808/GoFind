@@ -21,6 +21,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
+import AlertsToggle from "./components/AlertsToggle";
 import ScrollTop from "./components/ScrollTop";
 import PageTitle from "./components/PageTitle";
 
@@ -47,7 +48,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/post-job" element={<RequireAuth role="employer"><PostJob /></RequireAuth>} />
-          <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="/dashboard" element={<RequireAuth><><Dashboard /><AlertsToggle /></></RequireAuth>} />
           <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
