@@ -17,6 +17,7 @@ const TITLES = {
   "post-job": "Post an opportunity",
   dashboard: "Dashboard",
   messages: "Messages",
+  notifications: "Notifications",
   admin: "Admin",
 };
 

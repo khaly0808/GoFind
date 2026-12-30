@@ -39,9 +39,16 @@ export default function VerifyEmployers() {
             <li className="ad-row" key={r.id}>
               <div className="ad-row-main">
                 <strong>{r.name || "Unnamed member"}</strong>
-                <span className="ad-meta">{r.role === "employer" ? "Employer" : "Freelancer"} · {r.email}{r.verified ? " · Verified" : ""}</span>
+                <span className="ad-meta">{r.role === "employer" ? "Employer" : "Freelancer"} · {r.email}{r.verified ? " · Verified" : ""}{r.requested ? " · Requested verification" : ""}</span>
               </div>
               <a href={`/freelancers/${r.id}`} target="_blank" rel="noreferrer">View profile</a>
+              {r.requested && (
+                <button type="button" className="btn btn-outline" onClick={async () => {
+                  const res = await supabase.rpc("admin_dismiss_request", { uid: r.id });
+                  if (res.error) setError(res.error.message);
+                  else load();
+                }}>Decline</button>
+              )}
               <button type="button" className={r.verified ? "btn btn-outline" : "btn"} disabled={busy === r.id} onClick={() => toggle(r)}>
                 {r.verified ? "Remove badge" : "Verify"}
               </button>

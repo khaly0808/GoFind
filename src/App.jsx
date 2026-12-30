@@ -22,6 +22,9 @@ import Terms from "./pages/Terms";
 import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
 import AlertsToggle from "./components/AlertsToggle";
+import VerificationStatus from "./components/VerificationStatus";
+import { NoticePopup } from "./components/Notices";
+import Notifications from "./pages/Notifications";
 import ScrollTop from "./components/ScrollTop";
 import PageTitle from "./components/PageTitle";
 
@@ -30,6 +33,7 @@ export default function App() {
     <>
       <CallManager />
       <PageTitle />
+      <NoticePopup />
       <ScrollTop />
       <Routes>
         <Route element={<Layout />}>
@@ -48,7 +52,8 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/post-job" element={<RequireAuth role="employer"><PostJob /></RequireAuth>} />
-          <Route path="/dashboard" element={<RequireAuth><><Dashboard /><AlertsToggle /></></RequireAuth>} />
+          <Route path="/dashboard" element={<RequireAuth><><VerificationStatus /><Dashboard /><AlertsToggle /></></RequireAuth>} />
+          <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />

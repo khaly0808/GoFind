@@ -7,6 +7,7 @@ import "./header-polish.css";
 import "./header-fixes.css";
 import NewsletterForm from "./NewsletterForm";
 import { SITE_CONTACT } from "../data/siteContact";
+import { NoticeBell } from "./Notices";
 import { authState } from "../lib/authState";
 
 export default function Layout() {
@@ -111,6 +112,7 @@ export default function Layout() {
           )}
 
           <div className="gfm-mobile-icons">
+            {session && <NoticeBell />}
             {session && (
               <NavLink to="/messages" className="gfm-icon-wrap" aria-label="Messages">
                 <SendIcon />
@@ -172,6 +174,7 @@ export default function Layout() {
                   {profile?.role === "employer" && (
                     <NavLink to="/post-job" className="gfm-cta" onClick={closeAll}>Post a job</NavLink>
                   )}
+                  <NoticeBell className="gfm-desktop-only" />
                   <NavLink to="/messages" className="gfm-icon-link gfm-desktop-only" onClick={closeAll}>
                     <span className="gfm-icon-wrap">
                       <SendIcon />
