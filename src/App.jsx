@@ -6,6 +6,7 @@ import CallManager from "./components/CallManager";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import Contact from "./pages/Contact";
+import RequestTalent from "./pages/RequestTalent";
 import Jobs from "./pages/Jobs";
 import JobDetail from "./pages/JobDetail";
 import PostJob from "./pages/PostJob";
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/freelancers/:id" element={<FreelancerProfile />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/request-talent" element={<RequestTalent />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/login" element={<Auth mode="login" />} />

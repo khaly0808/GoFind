@@ -1,0 +1,17 @@
+.rt-hero { padding: 56px 0 88px; background: #101a3d; }
+.rt-hero h1, .rt-hero p { color: #fff; margin: 8px 0 0; }
+.rt-kicker { color: #ffb02e; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; }
+.rt-body { padding: 0 0 72px; }
+.rt-card { position: relative; margin-top: -48px; max-width: 860px; box-sizing: border-box; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(20, 33, 61, 0.08); }
+.rt-form { display: grid; gap: 18px; }
+.rt-form label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+.rt-form input, .rt-form textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 1px solid #aab2cc; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; color: inherit; }
+.rt-form textarea { resize: vertical; }
+.rt-row { display: grid; gap: 18px; }
+@media (min-width: 720px) {
+  .rt-row { grid-template-columns: 1fr 1fr; }
+  .rt-row-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.rt-note { margin: 0; font-size: 0.85rem; }
+.rt-trap { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+.rt-sent { text-align: center; padding: 24px 0; }

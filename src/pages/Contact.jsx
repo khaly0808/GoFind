@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import { SITE_CONTACT } from "../data/siteContact";
@@ -88,6 +88,9 @@ export default function Contact() {
     });
     setStatus("idle");
   };
+
+  // Matching requests now have their own brief form.
+  if (matching) return <Navigate to="/request-talent" replace />;
 
   const c = SITE_CONTACT;
   const whatsappHref = c.whatsapp ? `https://wa.me/${c.whatsapp.replace(/\D/g, "")}` : "";

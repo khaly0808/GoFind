@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import CallRow from "../components/CallRow";
 import VerifyEmployers from "../components/VerifyEmployers";
+import TalentPipeline from "../components/TalentPipeline";
 import "./admin.css";
 
 const TYPE_LABEL = { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" };
@@ -23,6 +24,7 @@ const TABS = [
   { key: "opportunities", label: "Opportunities", icon: "briefcase", title: "Opportunities", subtitle: "Approve, close and review every posted opportunity." },
   { key: "employers", label: "Verification", icon: "briefcase", title: "Verification", subtitle: "Give the Verified badge to employers and freelancers you have checked." },
   { key: "enquiries", label: "Enquiries", icon: "mail", title: "Enquiries", subtitle: "Messages sent through the contact form." },
+  { key: "briefs", label: "Talent briefs", icon: "briefcase", title: "Talent briefs", subtitle: "Move each client request from new to placed." },
   { key: "calls", label: "Calls", icon: "phone", title: "Calls", subtitle: "Call history. Recordings open only with a logged reason." },
 ];
 
@@ -226,6 +228,8 @@ export default function Admin() {
           )}
 
           {tab === "employers" && <VerifyEmployers />}
+
+          {tab === "briefs" && <TalentPipeline />}
 
           {tab === "enquiries" && (
             <EnquiriesTab

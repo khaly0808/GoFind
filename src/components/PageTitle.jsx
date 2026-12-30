@@ -8,6 +8,7 @@ const TITLES = {
   services: "Services",
   about: "About",
   contact: "Contact",
+  "request-talent": "Request talent",
   privacy: "Privacy Policy",
   terms: "Terms",
   login: "Log in",
