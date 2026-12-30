@@ -6,8 +6,18 @@
 .nt-pop p { margin: 4px 0 8px; font-size: 14px; }
 .nt-pop button { align-self: flex-start; background: none; border: 0; box-shadow: none; padding: 0 4px; color: var(--text); font-size: 22px; cursor: pointer; }
 .nt-list { list-style: none; margin: 20px 0; padding: 0; display: grid; gap: 10px; }
-.nt-list li { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.nt-list li { padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
 .nt-list li.is-new { border-left: 4px solid var(--blue); background: var(--blue-tint); }
 .nt-list p { margin: 4px 0; }
 .nt-list small { color: var(--text); margin-right: 12px; }
 .nt-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.nt-list button.nt-item { display: grid; gap: 4px; width: 100%; padding: 16px; background: none; border: 0; box-shadow: none; border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.nt-list button.nt-item:hover { background: rgba(33, 75, 232, 0.05); transform: none; }
+.nt-list button.nt-item:focus-visible { outline: 3px solid rgba(33, 75, 232, 0.4); outline-offset: -3px; }
+.nt-meta { font-size: 13px; }
+.nt-title { color: var(--ink); font-weight: 600; }
+.is-new .nt-title { font-weight: 800; }
+.nt-body, .nt-pop p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.55; }
+.is-open .nt-body { display: block; white-space: pre-line; }
+.nt-more { color: var(--blue); font-size: 14px; font-weight: 600; }
+.nt-link { display: inline-block; margin: 0 16px 16px; }

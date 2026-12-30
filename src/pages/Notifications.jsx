@@ -12,6 +12,18 @@ export default function Notifications() {
   const [rows, setRows] = useState(null);
   const [form, setForm] = useState({ title: "", body: "" });
   const [msg, setMsg] = useState("");
+  const [openId, setOpenId] = useState("");
+
+  // Opening a message shows all of it and marks that one as read.
+  const toggle = async (r) => {
+    setOpenId(openId === r.id ? "" : r.id);
+    if (r.read_at) return;
+    const read_at = new Date().toISOString();
+    const { error } = await supabase.from("notifications").update({ read_at }).eq("id", r.id);
+    if (error) return;
+    setRows((list) => list.map((x) => (x.id === r.id ? { ...x, read_at } : x)));
+    refresh();
+  };
 
   const load = () =>
     supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50)
@@ -59,7 +71,7 @@ export default function Notifications() {
             <button className="btn">Send to all members</button>
           </form>
         )}
-        {rows?.some((r) => !r.read_at) && (
+        {rows?.filter((r) => !r.read_at).length > 1 && (
           <button type="button" className="btn btn-outline" onClick={markAll}>Mark all as read</button>
         )}
         {!rows ? (
@@ -69,12 +81,16 @@ export default function Notifications() {
         ) : (
           <ul className="nt-list">
             {rows.map((r) => (
-              <li key={r.id} className={r.read_at ? "" : "is-new"}>
-                <small>{KINDS[r.kind] || "Update"}</small>
-                <small>{new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small>
-                <p><strong>{r.title}</strong></p>
-                {r.body && <p>{r.body}</p>}
-                {r.link && <Link to={r.link}>Open</Link>}
+              <li key={r.id} className={(r.read_at ? "" : "is-new") + (openId === r.id ? " is-open" : "")}>
+                <button type="button" className="nt-item" onClick={() => toggle(r)} aria-expanded={openId === r.id}>
+                  <span className="nt-meta">
+                    {KINDS[r.kind] || "Update"} · {new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </span>
+                  <span className="nt-title">{r.title}</span>
+                  {r.body && <span className="nt-body">{r.body}</span>}
+                  <span className="nt-more">{openId === r.id ? "Show less" : "Read message"}</span>
+                </button>
+                {openId === r.id && r.link && <Link className="nt-link" to={r.link}>Go to details</Link>}
               </li>
             ))}
           </ul>
