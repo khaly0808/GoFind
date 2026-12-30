@@ -5,8 +5,7 @@ import { useAuth } from "../lib/AuthContext";
 import Avatar from "./Avatar";
 import "./header-polish.css";
 import "./header-fixes.css";
-import NewsletterForm from "./NewsletterForm";
-import { SITE_CONTACT } from "../data/siteContact";
+import SiteFooter from "./SiteFooter";
 import { NoticeBell } from "./Notices";
 import { authState } from "../lib/authState";
 
@@ -240,34 +239,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-grid">
-          <div>
-            <strong>GoFind</strong>
-            <p className="muted">Connecting talent with opportunity.</p>
-          </div>
-          <div>
-            <strong>Explore</strong>
-            <p><Link to="/jobs">Jobs</Link></p>
-            <p><Link to="/freelancers">Freelancers</Link></p>
-            <p><Link to="/services">Services</Link></p>
-          </div>
-          <div>
-            <strong>Contact</strong>
-            {SITE_CONTACT.email && (<p><a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>)}
-            {SITE_CONTACT.phone && (<p><a href={`tel:${SITE_CONTACT.phone}`}>{SITE_CONTACT.phoneDisplay || SITE_CONTACT.phone}</a></p>)}
-            <p><Link to="/contact">Send an enquiry</Link></p>
-          </div>
-          <div>
-            <strong>Stay updated</strong>
-            <NewsletterForm />
-          </div>
-        </div>
-        <div className="container copy">
-          © {new Date().getFullYear()} GoFind. All rights reserved. ·{" "}
-          <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

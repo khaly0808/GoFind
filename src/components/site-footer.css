@@ -1,0 +1,12 @@
+.sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+.sf-grid p { margin: 8px 0; }
+.sf-news { grid-column: 1 / -1; }
+.sf-contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.9rem; }
+.sf-reach { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.site-footer .sf-legal { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.site-footer.sf-slim { padding: 0 0 16px; }
+.site-footer.sf-slim .sf-legal { margin-top: 0; }
+@media (min-width: 860px) {
+  .sf-grid { grid-template-columns: 1fr 1fr 1fr 1.4fr; }
+  .sf-news { grid-column: auto; }
+}
