@@ -1,3 +1,4 @@
+import EditJob from "../components/EditJob";
 import VerifiedBadge from "../components/VerifiedBadge";
 import { useEffect, useState } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
@@ -229,6 +230,7 @@ export default function JobDetail() {
           {action && <aside className="card jd-side" id="apply">{action}</aside>}
         </div>
         {!isOwner && <ReportLink what="listing" />}
+        {isOwner && <EditJob key={job.id} job={job} />}
       </div>
     </section>
   );

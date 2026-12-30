@@ -58,6 +58,13 @@ const items = [
     who: "Our team.",
   },
   {
+    title: "Notifications and verification requests",
+    tone: "private", tag: "You and our team",
+    what: "Updates about your account, whether you have read them, and when you asked to be verified.",
+    why: "To keep you informed and to handle your request. You can turn email alerts off on your dashboard.",
+    who: "You and our team.",
+  },
+  {
     title: "Applications",
     tone: "limited", tag: "Employer you applied to",
     what: "The contact details and message you send when you apply.",
