@@ -58,6 +58,38 @@ const sections = [
     ),
   },
   {
+    id: "verification",
+    title: "Verified badges",
+    content: (
+      <ul>
+        <li>Silver marks a verified freelancer and gold a verified employer.</li>
+        <li>Our team gives a badge after checking identity and work, or the business. It is not a guarantee of quality, payment or conduct.</li>
+        <li>You can request a check from your dashboard. We may decline a request or remove a badge, and changing your name removes it.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "matching",
+    title: "Freelancer matching requests",
+    content: (
+      <ul>
+        <li>You can ask GoFind to look for a freelancer for your project.</li>
+        <li>We cannot promise that we will find one. The work and payment are agreed between you and the freelancer.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "safety",
+    title: "Blocking, limits and reports",
+    content: (
+      <ul>
+        <li>You can block another member, which stops messages and calls between you.</li>
+        <li>We limit how many new chats can be started in a day.</li>
+        <li>Use the report button on a listing or profile to tell us about a problem.</li>
+      </ul>
+    ),
+  },
+  {
     id: "dont",
     title: "Please don’t",
     content: (
@@ -109,7 +141,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="The ground rules"
-      updated="30 November 2026"
+      updated="30 December 2026"
       intro="GoFind works best when everyone plays fair. By creating an account or using the site, you agree to the simple rules below."
       sections={sections}
     />
