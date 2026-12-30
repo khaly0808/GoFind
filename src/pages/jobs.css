@@ -129,3 +129,5 @@
 .jd-jump { display: none; }
 #apply { scroll-margin-top: 90px; }
 @media (max-width: 860px) { .jd-jump { display: inline-flex; justify-content: center; width: 100%; } }
+.jd-head .jb-tags span.vb--gold { background: linear-gradient(135deg, #fff6d6, #f3cc55 55%, #ffe9a3); border: 1px solid #b8860b; color: #4a3500; }
+.jd-head .jd-verified { margin: 6px 0 10px; }

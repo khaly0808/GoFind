@@ -1,3 +1,4 @@
+import VerifiedBadge from "../components/VerifiedBadge";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -38,7 +39,7 @@ export default function Freelancers() {
   useEffect(() => {
     supabase
       .from("profiles")
-      .select("id,full_name,headline,skills,country,state,city,avatar_path,category")
+      .select("id,full_name,headline,skills,country,state,city,avatar_path,category,verified")
       .eq("role", "freelancer")
       .not("headline", "is", null)
       .order("created_at", { ascending: false })
@@ -167,6 +168,7 @@ export default function Freelancers() {
                       <Avatar path={p.avatar_path} name={p.full_name} size={80} />
                     </div>
                     <h2>{p.full_name || "Freelancer"}</h2>
+                    {p.verified && <VerifiedBadge />}
                     <p className="fl-headline">{p.headline}</p>
                     <p className="fl-meta">{CATEGORY_LABEL[p.category]}</p>
                     {p.country && <p className="fl-meta">{[p.city, p.state, p.country].filter(Boolean).join(", ")}</p>}

@@ -34,7 +34,7 @@ export default function ZoneBar({ zone, scope, onScope, onZone }) {
         </div>
       )}
       <p className="zn-where">
-        {zone.country ? <>Your area: <strong>{label}</strong></> : "Set your area to see nearby roles first."}{" "}
+        {zone.country ? <>Your area: <strong>{label}</strong></> : "Set your area to see what is nearby first."}{" "}
         <button type="button" className="link-btn" onClick={open}>{zone.country ? "Change" : "Set my area"}</button>
       </p>
       {editing && (

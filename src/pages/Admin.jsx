@@ -21,7 +21,7 @@ const fmt = (d) =>
 const TABS = [
   { key: "overview", label: "Overview", icon: "home", title: "Admin overview", subtitle: "What needs your attention right now." },
   { key: "opportunities", label: "Opportunities", icon: "briefcase", title: "Opportunities", subtitle: "Approve, close and review every posted opportunity." },
-  { key: "employers", label: "Employers", icon: "briefcase", title: "Employers", subtitle: "Give the Verified badge to businesses you have checked." },
+  { key: "employers", label: "Verification", icon: "briefcase", title: "Verification", subtitle: "Give the Verified badge to employers and freelancers you have checked." },
   { key: "enquiries", label: "Enquiries", icon: "mail", title: "Enquiries", subtitle: "Messages sent through the contact form." },
   { key: "calls", label: "Calls", icon: "phone", title: "Calls", subtitle: "Call history. Recordings open only with a logged reason." },
 ];

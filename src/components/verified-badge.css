@@ -1,0 +1,4 @@
+.vb { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border: 1px solid; border-radius: 999px; font-size: 12.5px; font-weight: 700; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+.vb--silver { background: linear-gradient(135deg, #f8fafc, #d5dbe4 55%, #eef1f5); border-color: #9aa5b5; color: #2f3a4c; }
+.vb--gold { background: linear-gradient(135deg, #fff6d6, #f3cc55 55%, #ffe9a3); border-color: #b8860b; color: #4a3500; }
+.pf-wrap h1 + .vb, h1 + .vb { margin: 2px 0 10px; }

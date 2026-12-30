@@ -1,3 +1,4 @@
+import VerifiedBadge from "../components/VerifiedBadge";
 import { useEffect, useState } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import ReportLink from "../components/ReportLink";
@@ -200,10 +201,10 @@ export default function JobDetail() {
           <div className="jd-title">
             <h1>{job.title}</h1>
             {job.company_name && <p className="muted jd-company">{job.company_name}</p>}
+            {verified && <p className="jd-verified"><VerifiedBadge kind="employer" /></p>}
             <div className="jb-tags">
               {LABEL[job.job_type] && <span>{LABEL[job.job_type]}</span>}
               {job.location && <span>{job.location}</span>}
-              {verified && <span>✓ Verified employer</span>}
               {job.is_remote && <span>Remote</span>}
               {job.work_mode === "hybrid" && <span>Hybrid</span>}
             </div>

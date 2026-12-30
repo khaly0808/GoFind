@@ -1,3 +1,4 @@
+import VerifiedBadge from "../components/VerifiedBadge";
 import ReportLink from "../components/ReportLink";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -25,7 +26,7 @@ export default function FreelancerProfile() {
     (async () => {
       const { data: p } = await supabase
         .from("profiles")
-        .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website")
+        .select("id,full_name,headline,bio,skills,country,avatar_path,category,looking_for,role,company_name,industry,website,verified")
         .eq("id", id)
         .in("role", ["freelancer", "jobseeker", "employer", "client"])
         .maybeSingle();
@@ -123,6 +124,7 @@ export default function FreelancerProfile() {
               <Avatar path={p.avatar_path} name={name} size={112} zoom />
             </span>
             <h1>{name}</h1>
+            {p.verified && ["freelancer", "employer"].includes(p.role) && <VerifiedBadge kind={p.role} />}
             {headline && <p className="pf-headline">{headline}</p>}
             <div className="pf-chips">
               <span className="pf-chip pf-chip--role">{roleLabel}</span>
